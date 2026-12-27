@@ -1,10 +1,19 @@
 /* The words of the videos, one set for each language. Each line is one subtitle, and the picture follows the lines.
-   When a voice is recorded, put it in public/voice-es.wav or voice-en.wav, add the language to VOICE and give each line
-   its start in seconds: { t: "...", at: 12.4 }. Lines without a start are timed by their length. */
+   With a recording in public/voice-es.wav or voice-en.wav, CUTS says which seconds of it belong to each line.
+   Without one, the lines are timed by their length. */
 export type Lang = "es" | "en"
-export const VOICE: Lang[] = []
+export const CUTS: Partial<Record<Lang, Record<string, [from: number, to: number][]>>> = {
+  es: {
+    "nav:0": [[0.85, 3.06]], "nav:1": [[3.06, 3.7]], "nav:2": [[3.92, 5.12]], "nav:3": [[5.48, 6.85], [9.08, 10.45]],
+    "picks:0": [[18.55, 19.85]], "picks:1": [[23.88, 24.92]], "picks:2": [[25.24, 26.28]],
+    "why:0": [[26.79, 28.44]], "why:1": [[29.27, 30.06], [30.2, 31.34]], "why:2": [[31.63, 33.97]], "why:3": [[34.3, 35.15], [35.41, 36.18], [36.51, 37.66]],
+    "sleep:0": [[38.88, 40.42]], "sleep:1": [[41.05, 42.85]], "sleep:2": [[43.2, 45.34]],
+    "text:0": [[45.84, 47]], "text:1": [[47.17, 49.44]], "text:2": [[49.66, 50.12]], "text:3": [[50.57, 51.16], [52.04, 52.48]], "text:4": [[54, 54.46], [55.3, 56.24]],
+    "end:0": [[56.57, 58.34]], "end:1": [[58.47, 60.4]], "end:2": [[60.82, 61.55]],
+  },
+}
 
-export type Line = { t: string; at?: number }
+export type Line = { t: string }
 const lines = (s: string): Line[] => s.trim().split("\n").map((t) => ({ t: t.trim() }))
 
 export const SCRIPT = {
@@ -14,11 +23,15 @@ export const SCRIPT = {
       Suelto.
       Y el de arriba sigue bajando.
       Es un clon de Win + V. El de abajo es cliphistory.`),
+    boot: lines(`
+      Los arranco a la vez.
+      cliphistory ya está. El clon, casi 2 segundos.`),
     picks: lines(`
-      Pego una captura 4K. Los dos, al momento.
-      Ahora, la segunda.
+      Pego una captura 4K.
       El clon abre tarde.
       Y el Enter no hace nada.`),
+    score: lines(`
+      Mismo equipo, mismas teclas.`),
     why: lines(`
       Por dentro, el clon es una página web.
       Con cada tecla repasa la lista entera.
@@ -45,11 +58,15 @@ export const SCRIPT = {
       I let go.
       The top one keeps scrolling.
       That's a Win + V clone. Below it, cliphistory.`),
+    boot: lines(`
+      I start both at the same time.
+      cliphistory is ready. The clone needs almost 2 seconds.`),
     picks: lines(`
-      I paste a 4K screenshot. Both are instant.
-      Now the second one.
+      I paste a 4K screenshot.
       The clone opens late.
       And Enter does nothing.`),
+    score: lines(`
+      Same machine, same keys.`),
     why: lines(`
       Inside, the clone is a web page.
       Every key goes through the whole list.
@@ -75,23 +92,26 @@ export type Scene = keyof (typeof SCRIPT)["es"]
 
 /* The words inside the pictures. */
 export const WORDS = {
-  es: { filmed: "Grabación real: X11, 2 núcleos, sin tarjeta gráfica", source: "Visto en el código de la versión 0.7.1", web: "motor web", rows: "repasa las 500 filas", often: "lee la imagen", binary: "9 MB", draws: "pinta la lista", waits: "espera a que copies", wait: "Avisos", copied: "has copiado algo", or: "Wayland o X11", awake: "despierto", asleep: "durmiendo", saved: "guardado en 5 ms", history: "historial", measured: "Con 500 entradas. CPU medida durante 60 s en reposo.", where: "Dónde funciona", yes: "sí" },
-  en: { filmed: "Real recording: X11, 2 cores, no graphics card", source: "From the source code of version 0.7.1", web: "web engine", rows: "goes through 500 rows", often: "reads the image", binary: "9 MB", draws: "draws the list", waits: "waits until you copy", wait: "Events", copied: "you copied something", or: "Wayland or X11", awake: "awake", asleep: "sleeping", saved: "saved in 5 ms", history: "history", measured: "With 500 entries. CPU measured for 60 s at rest.", where: "Where it works", yes: "yes" },
+  es: { n1: "El clon guarda 50 por defecto. Aquí, 500 en los dos.", n2: "Una vez en marcha, los dos abren en 0,1 s", n3: "Con otra captura 4K ya en el portapapeles", clone: "El clon", ours: "cliphistory", mine: "EL MÍO", t1: "Bajar por 500 entradas", t2: "Arrancar desde cero", t3: "Pegar otra captura 4K", stopping: "sigue bajando", stopped: "en parar", starting: "arrancando", started: "en arrancar", opening: "abriendo", opened: "en abrir", pasting: "sin pegar", pasted: "en pegar", never: "no pega", sum: "Resultado", s1: "Parar al soltar ↓", s2: "Arrancar", s3: "Pegar otra 4K", none: "nada", comma: ",", filmed: "Grabación real: X11, 2 núcleos, sin tarjeta gráfica", source: "Visto en el código de la versión 0.7.1", web: "motor web", rows: "repasa las 500 filas", often: "lee la imagen", binary: "9 MB", draws: "pinta la lista", waits: "espera a que copies", wait: "Avisos", copied: "has copiado algo", or: "Wayland o X11", awake: "despierto", asleep: "durmiendo", saved: "guardado en 5 ms", history: "historial", measured: "Con 500 entradas. CPU medida durante 60 s en reposo.", where: "Dónde funciona", yes: "sí" },
+  en: { n1: "The clone keeps 50 by default. Here, 500 in both.", n2: "Once running, both open in 0.1 s", n3: "With another 4K screenshot already in the clipboard", clone: "The clone", ours: "cliphistory", mine: "MINE", t1: "Scroll through 500 entries", t2: "Start from zero", t3: "Paste another 4K screenshot", stopping: "still moving", stopped: "to stop", starting: "starting", started: "to start", opening: "opening", opened: "to open", pasting: "not pasted", pasted: "to paste", never: "never pasted", sum: "Result", s1: "Stop when ↓ is released", s2: "Start", s3: "Paste another 4K", none: "never", comma: ".", filmed: "Real recording: X11, 2 cores, no graphics card", source: "From the source code of version 0.7.1", web: "web engine", rows: "goes through 500 rows", often: "reads the image", binary: "9 MB", draws: "draws the list", waits: "waits until you copy", wait: "Events", copied: "you copied something", or: "Wayland or X11", awake: "awake", asleep: "sleeping", saved: "saved in 5 ms", history: "history", measured: "With 500 entries. CPU measured for 60 s at rest.", where: "Where it works", yes: "yes" },
 }
 
-const FPS = 30, SPEED = 3.1, GAP = 0.22, PAUSE: Partial<Record<Scene, number>> = { nav: 0.5, picks: 1.2, why: 0.8, sleep: 0.8, text: 1.2, end: 5.5 }
+const FPS = 30, SPEED = 3.1, GAP = 0.22, PAUSE: Partial<Record<Scene, number>> = { nav: 0.6, boot: 1.4, picks: 2.6, score: 3, why: 0.8, sleep: 0.8, text: 1.2, end: 5.5 }
+/* The silence between two cuts of one line, in seconds. */
+export const BREATH = 0.16
 /* Extra time after a line, in seconds, where the picture needs it. */
 const HOLD: Record<string, number> = { "why:0": 0.4, "sleep:1": 1, "text:2": 1, "text:3": 0.6 }
 /* The recordings run at their real speed, so these lines wait for their moment in them. */
-const MIN: Record<string, number> = { "nav:1": 3.1, "nav:2": 4.1, "nav:3": 6.6, "picks:1": 5, "picks:2": 7, "picks:3": 9.2 }
+const MIN: Record<string, number> = { "nav:1": 3.1, "nav:2": 3.9, "nav:3": 5.4, "boot:1": 1.6, "picks:0": 0.2, "picks:1": 2.4, "picks:2": 4.4 }
 
 const spoken = (t: string) => Math.max(0.9, t.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).reduce((n, w) => n + Math.max(0.55, w.length / 5.2), 0) / SPEED)
 export type Plan = { name: Scene; from: number; at: number[]; lines: Line[] }
+const length = (lang: Lang, key: string, t: string) => { const cuts = CUTS[lang]?.[key]; return cuts ? cuts.reduce((n, [a, b]) => n + b - a + BREATH, -BREATH) : spoken(t) }
 export function plan(lang: Lang) {
   let clock = 0
   const all: Plan[] = (Object.keys(SCRIPT[lang]) as Scene[]).map((name) => {
-    const said = SCRIPT[lang][name], from = said[0].at ?? clock
-    const at = said.map((l, i) => { const start = l.at ?? Math.max(clock, from + (MIN[`${name}:${i}`] ?? 0)); clock = start + spoken(l.t) + GAP + (HOLD[`${name}:${i}`] ?? 0); return Math.round((start - from) * FPS) })
+    const said = SCRIPT[lang][name], from = clock
+    const at = said.map((l, i) => { const start = Math.max(clock, from + (MIN[`${name}:${i}`] ?? 0)); clock = start + length(lang, `${name}:${i}`, l.t) + GAP + (HOLD[`${name}:${i}`] ?? 0); return Math.round((start - from) * FPS) })
     clock += PAUSE[name] ?? 0.3
     return { name, from: Math.round(from * FPS), at, lines: said }
   })

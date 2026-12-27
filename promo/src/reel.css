@@ -19,5 +19,13 @@ kbd{display:inline-grid;place-content:center;min-width:150px;height:150px;paddin
 .page{position:absolute;left:70px;right:70px;top:410px;height:980px;overflow:hidden;border-radius:28px;background:#6ee7c8;box-shadow:0 30px 80px #0008}
 .page img{width:100%;display:block}
 .sun{position:absolute;left:0;right:0;bottom:0;height:300px;background-position:50% 0;background-size:1200px 300px;background-repeat:no-repeat;image-rendering:pixelated}
-.film{position:absolute;overflow:hidden;border-radius:14px;border:3px solid #3b5560;box-sizing:content-box;background:#22333b}
-.name{position:absolute;left:0;right:0;text-align:center;font-weight:700;font-size:40px}
+.box.bad{background:#5a1a2b;color:#ffe3e8}
+.test{position:absolute;left:0;right:0;top:92px;text-align:center;font-weight:700;font-size:54px;line-height:1.2}.test i{font:normal 34px "IBM Plex Mono",monospace;color:#a7bfc7;margin-right:24px}
+.prog{position:absolute;left:40px;width:1000px;height:536px;box-sizing:border-box;border:3px solid #6ee7c8;border-radius:20px;overflow:hidden;background:#2a3d46}.prog.clone{border-color:#c22b4e}
+.who{position:relative;height:100px;padding:0 28px;display:flex;align-items:center;gap:20px;background:#6ee7c8;color:#0e171c}.clone .who{background:#5a1a2b;color:#ffe3e8}
+.who b{font-size:46px}.who small{font-size:22px;line-height:1.2;color:#ffc2cd}.who em{font:normal 700 26px "IBM Plex Sans",sans-serif;background:#0e171c;color:#6ee7c8;border-radius:8px;padding:5px 14px}
+.time{margin-left:auto;display:flex;align-items:baseline;gap:14px;font-size:32px}.time strong{font:400 58px "Departure Mono",monospace}
+.film{position:relative;height:430px;overflow:hidden}
+.score{position:absolute;left:60px;right:60px;top:510px;display:grid;grid-template-columns:1fr 290px 250px;gap:16px;align-items:center;font-size:42px;line-height:1.2;font-weight:600}
+.score b{font:400 66px "Departure Mono",monospace;background:#6ee7c8;color:#0e171c;border-radius:16px;height:170px;display:grid;place-content:center}.score .bad{background:#5a1a2b;color:#ffe3e8}
+.score.head-row{top:390px}.score.head-row b{font:700 40px "IBM Plex Sans",sans-serif;background:none;color:#6ee7c8;height:90px}.score.head-row .bad{color:#ff8fa3}

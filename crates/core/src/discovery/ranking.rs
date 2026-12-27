@@ -1,6 +1,7 @@
 //! Tool probing and candidate ranking: which installed module best fits
 //! this machine.
 
+use crate::constants as c;
 use cliphistory_proto::{ModuleKind, ModuleManifest};
 
 /// True when an executable `name` exists on PATH.
@@ -38,8 +39,9 @@ pub struct InstalledInfo {
 /// 2. Requirements satisfied beats unsatisfied
 /// 3. Position in the static candidate list (session-derived for readers)
 ///
-/// Ids absent from both `candidates` and `installed` are appended last so
-/// nothing silently disappears; the caller decides whether to act on them.
+/// Installed ids absent from `candidates` are appended last, so third-party
+/// modules still get a slot. The built-in clipboard modules of another session
+/// type are left out: the Wayland module cannot run in an X11 session.
 pub fn rank_candidates(
     candidates: &[&str],
     installed: &[InstalledInfo],
@@ -58,9 +60,17 @@ pub fn rank_candidates(
         .map(|s| s.to_string())
         .collect();
 
+    let other_session = |id: &str| {
+        !candidates.is_empty()
+            && !candidates.contains(&id)
+            && preferred != Some(id)
+            && (c::CLIPBOARD_CANDIDATES_WAYLAND.contains(&id)
+                || c::CLIPBOARD_CANDIDATES_X11.contains(&id))
+    };
+
     // Anything installed but not in the static list still deserves a slot.
     for m in installed.iter().filter(|m| m.manifest.kind == kind) {
-        if !known.contains(&m.manifest.id) {
+        if !known.contains(&m.manifest.id) && !other_session(&m.manifest.id) {
             known.push(m.manifest.id.clone());
         }
     }
@@ -95,7 +105,6 @@ pub fn probe_requirements(requires: &[String]) -> (bool, Vec<(String, bool)>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::constants as c;
     use cliphistory_proto::PROTOCOL_VERSION;
 
     fn manifest(id: &str, kind: ModuleKind, requires: &[&str]) -> ModuleManifest {
@@ -109,6 +118,24 @@ mod tests {
             features: vec![],
             description: String::new(),
         }
+    }
+
+    #[test]
+    fn clipboard_module_of_another_session_is_not_a_pick() {
+        let installed = vec![InstalledInfo {
+            manifest: manifest("clipboard-wayland", ModuleKind::Clipboard, &[]),
+            requirements_met: true,
+        }];
+        let rank = |candidates: &[&str], preferred: Option<&str>| {
+            rank_candidates(candidates, &installed, preferred, ModuleKind::Clipboard)
+        };
+        assert!(rank(c::CLIPBOARD_CANDIDATES_X11, None).is_empty());
+        assert_eq!(
+            rank(c::CLIPBOARD_CANDIDATES_X11, Some("clipboard-wayland")),
+            ["clipboard-wayland"]
+        );
+        // A TTY has no candidates, so whatever is installed is tried.
+        assert_eq!(rank(&[], None), ["clipboard-wayland"]);
     }
 
     #[test]

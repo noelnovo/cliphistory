@@ -42,7 +42,9 @@ Website: <https://cliphistory.noelnovo.dev>
 
 ## Install
 
-Download one file for x86_64 or aarch64. On X11 you also need `xclip`.
+Download one file for x86_64 or aarch64. On X11 you also need `xclip`. The
+picker uses OpenGL and, on Wayland, `libwayland-egl`. A desktop normally has
+both; on a minimal Debian install `libwayland-egl1`.
 
 ```sh
 mkdir -p ~/.local/bin

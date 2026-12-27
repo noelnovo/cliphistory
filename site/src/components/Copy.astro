@@ -1,0 +1,18 @@
+---
+interface Props { text: string }
+const { text } = Astro.props
+---
+<copy-block class="cmd block"><pre tabindex="0"><code>{text}</code></pre><button type="button">Copy</button></copy-block>
+<script>
+  customElements.define("copy-block", class extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector("button")!, text = this.querySelector("code")!.textContent!
+      button.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(text) } catch { button.textContent = "The browser did not allow it. Select the text to copy it."; return }
+        window.dispatchEvent(new CustomEvent("cliphistory:copied", { detail: text }))
+        button.textContent = "Copied. It is also entry 001 in the history above."
+        setTimeout(() => { button.textContent = "Copy" }, 4000)
+      })
+    }
+  })
+</script>

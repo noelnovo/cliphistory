@@ -1,1 +1,0 @@
-{{ define "main" }}<main class="page"><h1>{{ .Title }}</h1><ul class="index">{{ range .RegularPages }}<li><a href="{{ .RelPermalink }}">{{ with (findRE `(?m)^# .+$` .RawContent 1) }}{{ strings.TrimPrefix "# " (index . 0) }}{{ end }}</a></li>{{ end }}<li><a href="{{ site.Params.repo }}#module-development-guide">Write your own module</a></li></ul></main>{{ end }}

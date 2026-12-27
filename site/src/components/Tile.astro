@@ -1,0 +1,5 @@
+---
+interface Props { title: string; note?: string; class?: string; paper?: boolean }
+const { title, note, class: cls, paper } = Astro.props
+---
+<div class:list={["tile", { paper }, cls]}><header><span class="truncate">{title}</span>{note && <span class="shrink-0">{note}</span>}</header><div class="in"><slot /></div></div>

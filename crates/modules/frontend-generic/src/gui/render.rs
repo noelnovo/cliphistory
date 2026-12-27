@@ -398,10 +398,7 @@ fn action_button(
     inverted: bool,
 ) -> egui::Response {
     let size = action_button_size(body_size);
-    let (rect, resp) = ui.allocate_exact_size(
-        egui::vec2(size, size),
-        egui::Sense::all(),
-    );
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::all());
     let active = keyboard_focused || resp.hovered();
     let bg = if active {
         theme::focus_fill()

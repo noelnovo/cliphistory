@@ -6,6 +6,11 @@ A lightweight, **modular clipboard history manager** for Linux.
 Bind a key to `cliphistory show` to browse texts and images you copied earlier
 and push any of them back onto the clipboard.
 
+Website: <https://cliphistory.noelnovo.dev>
+
+![Filter the history and paste an ssh command into a terminal](.github/media/text.gif)
+![Choose a copied chart and paste it into a report](.github/media/image.gif)
+
 ```
 ┌────────────┐   events    ┌──────────────────────────────────────────┐
 │ clipboard-*   │────────────▶│                 core                     │
@@ -35,19 +40,26 @@ and push any of them back onto the clipboard.
 - **Configurable** – every behaviour-affecting knob lives in
   `~/.config/cliphistory/config.toml`; true constants live in one Rust file.
 
-## Install / build
+## Install
 
-Requires a Rust toolchain.
+Download one file for x86_64 or aarch64. On X11 you also need `xclip`.
 
 ```sh
-git clone <this repo> && cd cliphistory
-cargo build --release
-install -Dm755 target/release/cliphistory ~/.local/bin/cliphistory
+mkdir -p ~/.local/bin
+curl -fLo ~/.local/bin/cliphistory \
+  "https://github.com/noelnovo/cliphistory/releases/latest/download/$(uname -m)-unknown-linux-gnu__cliphistory"
+chmod +x ~/.local/bin/cliphistory
 ```
 
-Modules are fetched automatically from GitHub Releases when the daemon starts.
-For development against locally built modules set `modules.local_dir` in the
-config (see below).
+When the daemon starts for the first time it downloads the modules for your
+session from the same release and checks their sha256.
+
+It works on Wayland compositors with the data-control protocol (Sway, Hyprland
+and similar) and on X11. It does not work on GNOME with Wayland, which has no
+such protocol.
+
+To build it yourself, see [Development](#development). For locally built modules
+set `modules.local_dir` in the config (see below).
 
 ## Usage
 
@@ -147,17 +159,24 @@ paste cannot flood the window; overflow is marked `… (+N more lines)`.
 ## Auto-paste
 
 With `[general].auto_paste = true` (default), selecting an entry replays
-Ctrl+V into whatever window has focus ~150 ms later. Injection is attempted
+Shift+Insert into whatever window has focus ~150 ms later. Injection is attempted
 through, in order:
 
 1. `[general].paste_command` — expert override, run verbatim via `sh`
 2. a native paster module:
    - `paster-uinput` — kernel-level virtual keyboard; works on Wayland,
      X11 and TTY. Needs write access to `/dev/uinput` (logind grants it to
-     the active seat) and the udev rule from `dist/udev/` so the compositor
-     may read the injected device.
+     the active seat with the udev rule below).
 3. an external tool on PATH for the detected session (`wtype`, `ydotool`,
    `dotool`, `xdotool`)
+
+The udev rule gives the logged-in user access to `/dev/uinput`. Load the
+`uinput` kernel module or restart after you add it:
+
+```sh
+echo 'KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"' \
+  | sudo tee /etc/udev/rules.d/70-uinput.rules
+```
 
 Set `auto_paste = false` for copy-only behavior. Run
 `cliphistory doctor` to see which mechanism is active and why.
@@ -326,7 +345,7 @@ crates/
 └── modules/
     ├── module-common/        # shared NDJSON/chord/reader scaffolding
     ├── clipboard-wayland/    # wl-clipboard-rs, no external deps
-    ├── clipboard-x11/        # xclip polling
+    ├── clipboard-x11/        # XFixes events, reads with xclip
     ├── paster-uinput/        # kernel-level chord injection (all sessions)
     └── frontend-generic/     # built-in egui GUI window (the only frontend)
 ```

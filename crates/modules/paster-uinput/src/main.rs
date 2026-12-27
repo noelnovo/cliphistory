@@ -11,10 +11,8 @@ mod inject;
 
 use anyhow::Result;
 use cliphistory_module_common as mcommon;
-use cliphistory_module_common::paster::{PasteBackend, serve};
-use cliphistory_proto::{
-    ModuleKind, ModuleManifest, PROTOCOL_VERSION,
-};
+use cliphistory_module_common::paster::{serve, PasteBackend};
+use cliphistory_proto::{ModuleKind, ModuleManifest, PROTOCOL_VERSION};
 
 const MODULE_ID: &str = "paster-uinput";
 

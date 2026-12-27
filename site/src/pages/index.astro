@@ -2,6 +2,7 @@
 import Copy from "@/components/Copy.astro"
 import Demo from "@/components/Demo"
 import Inside from "@/components/Inside"
+import Listener from "@/components/Listener"
 import Tile from "@/components/Tile.astro"
 import image from "@/media/image.mp4"
 import text from "@/media/text.mp4"
@@ -9,8 +10,20 @@ import "@/styles/site.css"
 
 const repo = "https://github.com/noelnovo/cliphistory"
 const about = "Clipboard history for Linux that keeps texts and images. A Rust daemon that sleeps until you copy, with its own picker for Wayland and X11."
-const spaces = [["demo", "try"], ["real", "watch"], ["inside", "inside"], ["install", "install"]]
-const works: [string, string][] = [["GNOME", "On Wayland it needs xclip."], ["KDE Plasma 6", ""], ["Sway, Hyprland and similar", ""], ["Any X11 session", "Needs xclip."]]
+const spaces = [["demo", "try"], ["real", "watch"], ["why", "why"], ["inside", "inside"], ["install", "install"]]
+const works: [string, string, string?][] = [["GNOME", "clipboard-x11", "On Wayland it goes through XWayland. Needs xclip."], ["KDE Plasma 6", "clipboard-wayland"], ["Sway, Hyprland and similar", "clipboard-wayland"], ["Any X11 session", "clipboard-x11", "Needs xclip."]]
+const guide = `${repo}#module-development-guide`
+const module = `#!/bin/sh
+if [ "$1" = --manifest ]; then
+  echo '{"id":"frontend-rofi","kind":"frontend","version":"1",
+    "protocol_version":2,"capabilities":[],"requires":["rofi","jq"],
+    "description":"My picker"}'
+  exit
+fi
+id=$(jq -r '.entries[] | "\\(.id) \\(.preview | gsub("\\n"; " "))"' |
+  rofi -dmenu | cut -d' ' -f1)
+[ "$id" ] && echo "{\\"outcome\\":\\"selected\\",\\"id\\":$id}" ||
+  echo '{"outcome":"dismissed"}'`
 ---
 <!doctype html>
 <html lang="en">
@@ -32,8 +45,8 @@ const works: [string, string][] = [["GNOME", "On Wayland it needs xclip."], ["KD
 <Tile title="cliphistory" class="flex-1 overflow-hidden [&>.in]:flex [&>.in]:flex-col [&>.in]:p-0"><div class="grid gap-5 p-[clamp(1rem,2.2vw,1.75rem)]">
 <h1 class="text-[clamp(2.0625rem,4.4vw,4.125rem)]">You copied it this morning. Paste it now.</h1>
 <p class="max-w-[42ch] text-lg text-mist">Clipboard history for Linux, with texts and images. One shortcut, a few letters, Enter.</p>
-<p><a class="btn" href="#install">Install it</a></p></div><div class="sun mt-auto" aria-hidden="true"></div></Tile>
-<Tile title="try it"><p>Pick the <code class="text-focus">ssh</code> line or the chart. Or copy something on this page and press <kbd class="key">V</kbd>.</p></Tile>
+<p class="flex flex-wrap gap-3"><a class="btn" href="#install">Install it</a><button class="btn line" type="button" data-try>Try it</button></p></div><div class="sun mt-auto" aria-hidden="true"></div></Tile>
+<Tile title="try it"><p>Open the history and pick the <code class="text-focus">ssh</code> line or the chart. Or copy something on this page and press <kbd class="key">V</kbd>.</p></Tile>
 </div>
 <Demo client:load />
 </div>
@@ -45,9 +58,22 @@ const works: [string, string][] = [["GNOME", "On Wayland it needs xclip."], ["KD
 <Tile title="recorded on Sway: an image into an .odt document" class="[&>.in]:p-0"><video src={image} width="1600" height="1000" class="block h-auto w-full" autoplay loop muted playsinline controls preload="metadata" loading="lazy" aria-label="A chart is chosen from the list and Enter pastes it into a report in LibreOffice Writer"></video></Tile>
 </section>
 
+<section id="why" tabindex="-1" class="tiles outline-none lg:grid-cols-12">
+<Tile title="wakeups" class="lg:col-span-12"><h2 class="mb-2 text-[clamp(1.75rem,3vw,2.5rem)]">It listens. It does not poll.</h2><p class="mb-6 max-w-[65ch] text-mist">The compositor or the X server wakes cliphistory when you copy. Between copies it sleeps: zero CPU ticks in a minute, with 8 MB of RAM.</p>
+<Listener client:visible />
+<p class="mt-5 text-sm text-mist">The chart is a simulation. The 5 ms is measured, from the copy to the saved entry.</p></Tile>
+<Tile title="where it works" paper class="lg:col-span-5"><h2 class="mb-3">Where it works</h2>
+<dl>{works.map(([where, mod, note]) => <div class="border-t border-[#c4d2ce] py-3"><dt class="font-semibold">{where}</dt><dd class="font-mono text-sm text-[#0b6b45]">{mod}</dd>{note && <dd>{note}</dd>}</div>)}
+<div class="border-2 border-dashed border-[#0b6b45] p-3"><dt class="font-semibold">Your desktop</dt><dd><a class="underline" href={guide}>Write its module</a> and send it.</dd></div></dl>
+<p class="mt-4">cliphistory finds your desktop and downloads only the modules that it needs.</p></Tile>
+<Tile title="cliphistory-frontend-rofi" class="lg:col-span-7"><h2 class="mb-2">Change any part</h2><p class="mb-5 text-mist">The clipboard reader, the picker and the paster are separate programs, in any language. This is a complete picker, with rofi:</p>
+<Copy text={module} />
+<p class="mt-5 flex flex-wrap gap-3"><a class="btn" href={guide}>Write a module</a><a class="btn line" href={`${repo}/pulls`}>Contribute it</a></p></Tile>
+</section>
+
 <section id="inside" tabindex="-1" class="tiles outline-none">
 <Tile title="ps"><h2 class="mb-5 text-[clamp(1.75rem,3vw,2.5rem)]">Four small programs</h2><Inside client:visible />
-<p class="mt-5 text-mist">Each window is a process, and they talk in lines of JSON. <a class="text-white" href={`${repo}#module-development-guide`}>Write your own</a> to replace any of the small ones.</p></Tile>
+<p class="mt-5 text-mist">Each window is a process, and they talk in lines of JSON. You can replace each small one.</p></Tile>
 </section>
 
 <section id="install" tabindex="-1" class="tiles outline-none lg:grid-cols-12">
@@ -56,7 +82,9 @@ const works: [string, string][] = [["GNOME", "On Wayland it needs xclip."], ["KD
 curl -fLo ~/.local/bin/cliphistory \\
   "${repo}/releases/latest/download/$(uname -m)-unknown-linux-gnu__cliphistory"
 chmod +x ~/.local/bin/cliphistory`} /><p class="mt-2 text-sm text-mist">The rest downloads itself on the first start. You can also <a href={`${repo}#development`}>build it from source</a>.</p></li>
-<li class="min-w-0"><h3 class="mb-2">GNOME and KDE</h3><Copy text={`mkdir -p ~/.config/systemd/user
+<li class="min-w-0"><h3 class="mb-2">Hyprland</h3><Copy text={`exec-once = ~/.local/bin/cliphistory serve\nbind = SUPER, V, exec, ~/.local/bin/cliphistory show`} /></li>
+<li class="min-w-0"><h3 class="mb-2">Sway and i3</h3><Copy text={`exec ~/.local/bin/cliphistory serve\nbindsym Mod4+v exec ~/.local/bin/cliphistory show`} /></li></ol></Tile>
+<div class="flex min-w-0 flex-col gap-2 lg:col-span-5"><Tile title="cliphistory.service"><h3 class="mb-2">GNOME and KDE</h3><Copy text={`mkdir -p ~/.config/systemd/user
 cat > ~/.config/systemd/user/cliphistory.service <<'EOF'
 [Unit]
 PartOf=graphical-session.target
@@ -66,17 +94,13 @@ ExecStart=%h/.local/bin/cliphistory serve
 [Install]
 WantedBy=graphical-session.target
 EOF
-systemctl --user enable --now cliphistory`} /><p class="mt-2 text-sm text-mist">Then add a keyboard shortcut for <code>/home/you/.local/bin/cliphistory show</code>.</p></li></ol></Tile>
-<div class="flex flex-col gap-2 lg:col-span-5"><Tile title="where it works" paper class="flex-1"><h2 class="mb-3">Where it works</h2>
-<dl>{works.map(([where, note]) => <div class="border-t border-[#c4d2ce] py-3"><dt class="flex justify-between gap-4 font-semibold"><span>{where}</span><span class="text-[#0b6b45]">Works</span></dt>{note && <dd>{note}</dd>}</div>)}</dl>
-<p class="mt-4">Another desktop? <a href={`${repo}#module-development-guide`}>Write a small module</a> for it.</p></Tile>
-<Tile title="start it and choose a shortcut"><ul class="grid gap-6"><li class="min-w-0"><h3 class="mb-2">Hyprland</h3><Copy text={`exec-once = ~/.local/bin/cliphistory serve\nbind = SUPER, V, exec, ~/.local/bin/cliphistory show`} /></li>
-<li class="min-w-0"><h3 class="mb-2">Sway and i3</h3><Copy text={`exec ~/.local/bin/cliphistory serve\nbindsym Mod4+v exec ~/.local/bin/cliphistory show`} /></li></ul></Tile>
-<Tile title="pasting"><p class="text-mist">To paste by itself it needs <code>/dev/uinput</code>. Without it, you press the paste keys. <code>cliphistory doctor</code> tells you what it found.</p></Tile></div>
+systemctl --user enable --now cliphistory`} /><p class="mt-2 text-sm text-mist">Then add a keyboard shortcut for <code>/home/you/.local/bin/cliphistory show</code>.</p></Tile>
+<Tile title="pasting" class="flex-1"><p class="text-mist">To paste by itself it needs <code>/dev/uinput</code>. Without it, you press the paste keys. <code>cliphistory doctor</code> tells you what it found.</p></Tile></div>
 </section>
 </main>
 <footer class="bg-night px-4 py-6 text-mist">MIT licence. Made by <a class="text-white" href="https://noelnovo.dev/">Noel Novo</a>.</footer>
 <script>
+  document.querySelector("[data-try]")?.addEventListener("click", () => window.dispatchEvent(new Event("cliphistory:open")))
   // The marked workspace is the section on screen. Browsers without scroll-target-group use the observer.
   const links = [...document.querySelectorAll<HTMLAnchorElement>(".spaces a")]
   const mark = (now: Element | null | undefined) => links.forEach((l) => { l.classList.toggle("target-current", l === now); l.setAttribute("aria-current", String(l === now)) })

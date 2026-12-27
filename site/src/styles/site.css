@@ -33,6 +33,8 @@
   .key{display:inline-block;border:1px solid currentColor;border-bottom-width:3px;padding:0 .4em;font-size:.88em;line-height:1.45}
   .btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--color-focus);color:var(--color-ink);padding:.6rem 1.1rem;font-weight:600;text-decoration:none;cursor:pointer}
   .btn:hover{background:#a5f3df}.btn:disabled{opacity:.55;cursor:default}
+  .btn.line{background:none;color:#fff;box-shadow:inset 0 0 0 2px var(--color-focus)}
+  .btn.line:hover{background:var(--color-focus);color:var(--color-ink)}
   .cmd{position:relative;background:#0a1115;border:1px solid var(--color-line)}
   .cmd pre{overflow-x:auto;padding:.8rem 1rem;font-size:.875rem;line-height:1.6}
   .cmd button{display:block;width:100%;text-align:left;border-top:1px solid var(--color-line);padding:.45rem 1rem;font-size:.875rem;color:var(--color-mist);cursor:pointer}

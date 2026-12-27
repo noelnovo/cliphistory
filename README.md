@@ -244,6 +244,31 @@ tools probed on PATH during discovery). Module kinds: `clipboard`,
 `frontend`, `paster`. Modules keep all their own constants internally; the
 core knows nothing about how they work.
 
+For example, this is a complete picker with rofi. Save it as
+`~/.local/share/cliphistory/modules/frontend-rofi/current/cliphistory-frontend-rofi`
+and make it executable:
+
+```sh
+#!/bin/sh
+if [ "$1" = --manifest ]; then
+  echo '{"id":"frontend-rofi","kind":"frontend","version":"1",
+    "protocol_version":2,"capabilities":[],"requires":["rofi","jq"],
+    "description":"My picker"}'
+  exit
+fi
+id=$(jq -r '.entries[] | "\(.id) \(.preview | gsub("\n"; " "))"' |
+  rofi -dmenu | cut -d' ' -f1)
+[ "$id" ] && echo "{\"outcome\":\"selected\",\"id\":$id}" ||
+  echo '{"outcome":"dismissed"}'
+```
+
+Then choose it in `config.toml` and restart the daemon:
+
+```toml
+[discovery]
+preferred_frontend = "frontend-rofi"
+```
+
 Release manifests published by CI look like:
 
 ```json

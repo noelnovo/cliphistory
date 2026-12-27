@@ -1,6 +1,7 @@
 /* The picker, on a small desktop: text goes to the terminal and an image to the report.
    It also keeps what the visitor copies on this page. Nothing leaves the browser. */
 import { Command } from "cmdk"
+import { flushSync } from "react-dom"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 type Entry = { id: string; text?: string; image?: string }
@@ -28,10 +29,10 @@ function stay(row: HTMLElement | null) {
 }
 
 export default function Demo() {
-  const [entries, setEntries] = useState(START), [open, setOpen] = useState(true), [query, setQuery] = useState("")
+  const [entries, setEntries] = useState(START), [open, setOpen] = useState(false), [query, setQuery] = useState("")
   const [line, setLine] = useState(""), [chart, setChart] = useState(false), [last, setLast] = useState("")
   const [picked, setPicked] = useState("a")
-  const input = useRef<HTMLInputElement>(null), again = useRef<HTMLButtonElement>(null), next = useRef(0)
+  const box = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), again = useRef<HTMLButtonElement>(null), next = useRef(0)
 
   useEffect(() => {
     const add = (text: string) => {
@@ -45,11 +46,14 @@ export default function Demo() {
       if (e.key !== "v" || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest("input,textarea,select")) return
       e.preventDefault(); show()
     }
+    // The "Try it" button of the page. On a phone the desktop is below it.
+    const tryIt = () => { show(); box.current?.scrollIntoView({ block: "nearest" }) }
+    window.addEventListener("cliphistory:open", tryIt)
     document.addEventListener("copy", copied); window.addEventListener("cliphistory:copied", button); document.addEventListener("keydown", key)
-    return () => { document.removeEventListener("copy", copied); window.removeEventListener("cliphistory:copied", button); document.removeEventListener("keydown", key) }
+    return () => { window.removeEventListener("cliphistory:open", tryIt); document.removeEventListener("copy", copied); window.removeEventListener("cliphistory:copied", button); document.removeEventListener("keydown", key) }
   }, [])
 
-  function show() { setQuery(""); setOpen(true); requestAnimationFrame(() => input.current?.focus({ preventScroll: true })) }
+  function show() { flushSync(() => { setQuery(""); setOpen(true) }); input.current?.focus({ preventScroll: true }) }
   function close(entry?: Entry) {
     setOpen(false)
     if (entry?.image) { setChart(true); setLast("The chart is in the report.") }
@@ -57,7 +61,7 @@ export default function Demo() {
     requestAnimationFrame(() => again.current?.focus({ preventScroll: true }))
   }
 
-  return <div className="relative grid h-full min-h-[42rem] grid-rows-[minmax(0,2fr)_minmax(0,5fr)] gap-2">
+  return <div ref={box} className="relative grid h-full scroll-mt-10 min-h-[42rem] grid-rows-[minmax(0,2fr)_minmax(0,5fr)] gap-2">
     <Window title="foot: ~/orders" focus={!!line}><div className="overflow-hidden px-3 py-2 font-mono text-sm leading-relaxed">
       <p><span className="text-focus">~/orders</span> $ nc -vz localhost 5432</p><p className="text-mist">nc: connect to localhost port 5432 (tcp) failed: Connection refused</p>
       <p className="break-words whitespace-pre-wrap"><span className="text-focus">~/orders</span> $ <span data-line>{line}</span><span className="ml-px inline-block h-[1.1em] w-[.55em] bg-mist align-[-.2em]" /></p></div></Window>
@@ -75,6 +79,6 @@ export default function Demo() {
           <span aria-hidden="true" className="font-mono text-[.8rem] text-[#a9b8d0] in-data-[selected=true]:text-white">[{String(i + 1).padStart(3, "0")}]</span>
           {e.image && <img src={e.image} width={900} height={480} alt="" className="h-14 w-auto" />}<span className="line-clamp-3 min-w-0 break-words whitespace-pre-wrap">{words(e)}</span></Command.Item>)}
       </Command.List></Command>
-      : <button ref={again} type="button" onClick={show} className="btn absolute inset-x-0 bottom-5 mx-auto w-max shadow-[0_8px_30px_#0006]"><kbd className="key">V</kbd> Open the history again</button>}
+      : <button ref={again} type="button" onClick={show} className="btn absolute inset-x-0 bottom-5 mx-auto w-max shadow-[0_8px_30px_#0006]"><kbd className="key">V</kbd> Open the history</button>}
   </div>
 }

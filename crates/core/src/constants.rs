@@ -90,6 +90,9 @@ pub const CHANNEL_STABLE: &str = "stable";
 
 pub const CLIPBOARD_CANDIDATES_WAYLAND: &[&str] = &["clipboard-wayland"];
 pub const CLIPBOARD_CANDIDATES_X11: &[&str] = &["clipboard-x11"];
+/// GNOME gives Wayland clients no data-control protocol, but it mirrors the
+/// clipboard to X11 through XWayland, where XFixes reports every change.
+pub const CLIPBOARD_CANDIDATES_GNOME: &[&str] = &["clipboard-x11"];
 pub const FRONTEND_CANDIDATES: &[&str] = &["frontend-generic"];
 
 // ---------------------------------------------------------------------------
@@ -108,6 +111,7 @@ pub const CLIPBOARD_MAX_RUNTIME_RESTARTS: u32 = 5;
 // ---------------------------------------------------------------------------
 
 pub const ENV_SESSION_TYPE: &str = "XDG_SESSION_TYPE";
+pub const ENV_CURRENT_DESKTOP: &str = "XDG_CURRENT_DESKTOP";
 pub const ENV_WAYLAND_DISPLAY: &str = "WAYLAND_DISPLAY";
 pub const ENV_DISPLAY: &str = "DISPLAY";
 

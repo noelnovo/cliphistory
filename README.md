@@ -42,7 +42,7 @@ Website: <https://cliphistory.noelnovo.dev>
 
 ## Install
 
-Download one file for x86_64 or aarch64. On X11 you also need `xclip`. The
+Download one file for x86_64 or aarch64. On X11 and on GNOME you also need `xclip`. The
 picker uses OpenGL and, on Wayland, `libwayland-egl`. A desktop normally has
 both; on a minimal Debian install `libwayland-egl1`.
 
@@ -56,9 +56,15 @@ chmod +x ~/.local/bin/cliphistory
 When the daemon starts for the first time it downloads the modules for your
 session from the same release and checks their sha256.
 
-It works on Wayland compositors with the data-control protocol (Sway, Hyprland
-and similar) and on X11. It does not work on GNOME with Wayland, which has no
-such protocol.
+| Desktop | How it reads the clipboard | Tested on |
+|---|---|---|
+| Sway, Hyprland and similar | data-control protocol | Sway |
+| KDE Plasma 6 | data-control protocol | KWin 6.8 |
+| GNOME on Wayland | X11 module through XWayland, needs `xclip` | GNOME Shell 51 |
+| X11 | XFixes events, needs `xclip` | Openbox |
+
+For another environment, write a clipboard module: see the
+[module guide](#module-development-guide).
 
 To build it yourself, see [Development](#development). For locally built modules
 set `modules.local_dir` in the config (see below).
@@ -91,19 +97,27 @@ bind = SUPER, V, exec, cliphistory show
 exec-once = cliphistory serve
 ```
 
+### GNOME and KDE Plasma
+
+Start the daemon with the systemd service below. Then add a custom shortcut in
+the keyboard settings of the desktop, with the full path of the command, for
+example `/home/you/.local/bin/cliphistory show`.
+
 ### systemd user service
 
 ```ini
 # ~/.config/systemd/user/cliphistory.service
 [Unit]
 Description=cliphistory clipboard history daemon
+PartOf=graphical-session.target
+After=graphical-session.target
 
 [Service]
 ExecStart=%h/.local/bin/cliphistory serve
 Restart=on-failure
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target
 ```
 
 ## Configuration

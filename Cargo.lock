@@ -422,7 +422,7 @@ dependencies = [
 
 [[package]]
 name = "cliphistory-clipboard-wayland"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "anyhow",
  "cliphistory-image-utils",
@@ -440,7 +440,7 @@ dependencies = [
 
 [[package]]
 name = "cliphistory-clipboard-x11"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "anyhow",
  "cliphistory-image-utils",
@@ -455,7 +455,7 @@ dependencies = [
 
 [[package]]
 name = "cliphistory-core"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "anyhow",
  "clap",
@@ -477,7 +477,7 @@ dependencies = [
 
 [[package]]
 name = "cliphistory-frontend-generic"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "anyhow",
  "cliphistory-module-common",
@@ -492,7 +492,7 @@ dependencies = [
 
 [[package]]
 name = "cliphistory-image-utils"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "anyhow",
  "image",
@@ -500,7 +500,7 @@ dependencies = [
 
 [[package]]
 name = "cliphistory-module-common"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "anyhow",
  "cliphistory-proto",
@@ -514,7 +514,7 @@ dependencies = [
 
 [[package]]
 name = "cliphistory-paster-uinput"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "anyhow",
  "cliphistory-module-common",
@@ -527,7 +527,7 @@ dependencies = [
 
 [[package]]
 name = "cliphistory-proto"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "anyhow",
  "base64",

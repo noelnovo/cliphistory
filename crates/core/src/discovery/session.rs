@@ -21,6 +21,8 @@ impl EnvSource for RealEnv {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SessionType {
     Wayland,
+    /// Wayland under GNOME, whose compositor has no data-control protocol.
+    GnomeWayland,
     X11,
     Tty,
 }
@@ -29,6 +31,7 @@ impl fmt::Display for SessionType {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             SessionType::Wayland => "wayland",
+            SessionType::GnomeWayland => "wayland (gnome, clipboard through xwayland)",
             SessionType::X11 => "x11",
             SessionType::Tty => "tty",
         })
@@ -40,6 +43,7 @@ impl SessionType {
     pub fn clipboard_candidates(self) -> &'static [&'static str] {
         match self {
             SessionType::Wayland => c::CLIPBOARD_CANDIDATES_WAYLAND,
+            SessionType::GnomeWayland => c::CLIPBOARD_CANDIDATES_GNOME,
             SessionType::X11 => c::CLIPBOARD_CANDIDATES_X11,
             // A TTY can host either once a compositor appears; let tool
             // probing decide instead of hard-coding a preference.
@@ -50,6 +54,16 @@ impl SessionType {
 
 /// `$XDG_SESSION_TYPE`, falling back to socket/display variable probes.
 pub fn detect_session(env: &dyn EnvSource) -> SessionType {
+    let gnome = env
+        .get(c::ENV_CURRENT_DESKTOP)
+        .is_some_and(|d| d.split(':').any(|n| n.eq_ignore_ascii_case("gnome")));
+    match detect_display_server(env) {
+        SessionType::Wayland if gnome => SessionType::GnomeWayland,
+        other => other,
+    }
+}
+
+fn detect_display_server(env: &dyn EnvSource) -> SessionType {
     if let Some(t) = env.get(c::ENV_SESSION_TYPE) {
         match t.to_ascii_lowercase().as_str() {
             "wayland" => return SessionType::Wayland,
@@ -101,5 +115,29 @@ mod tests {
             SessionType::Wayland
         );
         assert_eq!(detect_session(&MapEnv::default()), SessionType::Tty);
+    }
+
+    #[test]
+    fn gnome_on_wayland_uses_the_x11_clipboard_module() {
+        let session = |kind: &str, desktop: &str| {
+            detect_session(&MapEnv(
+                [
+                    (c::ENV_SESSION_TYPE.to_string(), kind.to_string()),
+                    (c::ENV_CURRENT_DESKTOP.to_string(), desktop.to_string()),
+                ]
+                .into(),
+            ))
+        };
+        assert_eq!(session("wayland", "GNOME"), SessionType::GnomeWayland);
+        assert_eq!(
+            session("wayland", "ubuntu:GNOME"),
+            SessionType::GnomeWayland
+        );
+        assert_eq!(session("wayland", "KDE"), SessionType::Wayland);
+        assert_eq!(session("x11", "GNOME"), SessionType::X11);
+        assert_eq!(
+            SessionType::GnomeWayland.clipboard_candidates(),
+            ["clipboard-x11"]
+        );
     }
 }

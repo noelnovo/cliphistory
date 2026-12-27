@@ -30,18 +30,25 @@ const TOOLS: &[Tool] = &[
     Tool {
         name: "ydotool",
         cmd: "ydotool key 29:1 47:1 47:0 29:0",
-        sessions: &[SessionType::Wayland, SessionType::X11, SessionType::Tty],
+        sessions: ANY_SESSION,
     },
     Tool {
         name: "dotool",
         cmd: "echo 'key ctrl+v' | dotool",
-        sessions: &[SessionType::Wayland, SessionType::X11, SessionType::Tty],
+        sessions: ANY_SESSION,
     },
     Tool {
         name: "xdotool",
         cmd: "xdotool key --clearmodifiers ctrl+v",
         sessions: &[SessionType::X11],
     },
+];
+
+const ANY_SESSION: &[SessionType] = &[
+    SessionType::Wayland,
+    SessionType::GnomeWayland,
+    SessionType::X11,
+    SessionType::Tty,
 ];
 
 struct Tool {

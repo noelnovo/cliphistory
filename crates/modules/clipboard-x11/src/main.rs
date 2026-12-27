@@ -1,4 +1,5 @@
-//! X11 clipboard reader backed by `xclip`.
+//! X11 clipboard reader backed by `xclip`. It also serves GNOME on Wayland,
+//! whose compositor mirrors the clipboard to X11 through XWayland.
 //!
 //! Change detection is **event-driven** via the XFixes extension: a hidden
 //! window registered with `XFixesSelectSelectionInput` receives an
@@ -178,15 +179,23 @@ fn run_xclip_output(args: &[&str]) -> Result<Vec<u8>> {
     Ok(out.stdout)
 }
 
+/// Claim CLIPBOARD, then also PRIMARY: terminals read PRIMARY on Shift+Insert.
 fn set_clipboard(content: &Content) -> Result<()> {
+    claim(content, "clipboard")?;
+    if let Err(e) = claim(content, "primary") {
+        log::debug!("primary selection claim failed: {e:#}");
+    }
+    Ok(())
+}
+
+fn claim(content: &Content, selection: &str) -> Result<()> {
     let (mime_flag, bytes): (Vec<String>, Vec<u8>) = match content {
         Content::Text { text } => (vec![], text.clone().into_bytes()),
         Content::Image { mime, data, .. } => (vec!["-t".into(), mime.clone()], data.clone()),
     };
 
     let mut child = Command::new(TOOL)
-        .arg("-selection")
-        .arg("clipboard")
+        .args(["-selection", selection])
         .args(&mime_flag)
         .stdin(Stdio::piped())
         .stdout(Stdio::null())

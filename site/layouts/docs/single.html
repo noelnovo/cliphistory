@@ -1,0 +1,2 @@
+{{ define "title" }}{{ with (findRE `(?m)^# .+$` .RawContent 1) }}{{ strings.TrimPrefix "# " (index . 0) }}{{ end }}{{ end }}
+{{ define "main" }}<main class="page prose">{{ replace (replace .Content "<table>" `<div class="scroll" tabindex="0" role="group" aria-label="Table"><table>`) "</table>" "</table></div>" | safeHTML }}</main>{{ end }}

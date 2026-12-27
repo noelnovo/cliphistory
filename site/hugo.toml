@@ -1,0 +1,26 @@
+# Site for cliphistory. The documentation pages are read from docs/ in this repository.
+baseURL = "https://cliphistory.noelnovo.dev/"
+locale = "en"
+title = "cliphistory"
+uglyURLs = true
+relativeURLs = true
+disableKinds = ["taxonomy", "term", "RSS"]
+
+[params]
+repo = "https://github.com/noelnovo/cliphistory"
+
+[markup.goldmark.renderHooks.link]
+useEmbedded = "always"
+# The pages come from this repository, and they use the kbd element.
+[markup.goldmark.renderer]
+unsafe = true
+[markup.highlight]
+noClasses = false
+
+[module]
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "../docs"
+target = "content/docs"

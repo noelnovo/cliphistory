@@ -6,6 +6,11 @@ A lightweight, **modular clipboard history manager** for Linux.
 Bind a key to `cliphistory show` to browse texts and images you copied earlier
 and push any of them back onto the clipboard.
 
+Website: <https://cliphistory.noelnovo.dev>
+
+![Filter the history and paste an ssh command into a terminal](.github/media/text.gif)
+![Choose a copied chart and save the original PNG](.github/media/image.gif)
+
 ```
 ┌────────────┐   events    ┌──────────────────────────────────────────┐
 │ clipboard-*   │────────────▶│                 core                     │

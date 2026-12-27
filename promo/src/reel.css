@@ -1,31 +1,7 @@
-.reel{background:#0e171c;color:#e8f1f3;font:500 40px/1.3 "IBM Plex Sans",sans-serif}
-.mono,.term,.box b,kbd{font-family:"IBM Plex Mono",monospace;font-weight:400}
-.reel>div{overflow:hidden}
-.sub{position:absolute;left:70px;right:70px;top:1450px;height:150px;display:grid;place-content:center;text-align:center;font-weight:700;font-size:54px;line-height:1.18;letter-spacing:-.01em;text-wrap:balance}
-.at{position:absolute}
-kbd{display:inline-grid;place-content:center;min-width:150px;height:150px;padding:0 40px;border-radius:26px;background:#fff;color:#17202b;font-weight:700;font-size:66px}
-.keys{position:absolute;left:0;right:0;display:flex;gap:30px;justify-content:center;align-items:center}
-.keys.small kbd{color:#0e171c;background:#6ee7c8;min-width:84px;height:84px;padding:0 26px;border-radius:16px;font-size:40px}
-.box{position:absolute;border-radius:22px;padding:30px 38px;background:#fff;color:#17202b;font-size:38px;line-height:1.3}
-.box b{display:block;font-size:52px;font-weight:700;line-height:1.2}
-.box.mint{background:#6ee7c8;color:#0e171c}.box.dark{background:#22333b;color:#e8f1f3}
-.note{position:absolute;left:70px;right:70px;font-size:30px;color:#a7bfc7;text-align:center}
-.num,.head{font-family:"Departure Mono",monospace;font-weight:400!important;letter-spacing:0!important}
-.num{position:absolute;font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap}
-.head{position:absolute;left:70px;right:70px;font-weight:750;font-size:77px;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
-.row{position:absolute;left:70px;right:70px;display:flex;justify-content:space-between;border-bottom:3px solid #3b5560;padding:26px 0;font-size:50px;font-weight:700}
-.address{position:absolute;left:70px;right:70px;top:230px;height:130px;border-radius:65px;background:#fff;color:#17202b;display:flex;align-items:center;padding:0 52px;font-size:52px;font-weight:600}
-.address i{width:5px;height:60px;background:#4068a8;margin-left:4px}
-.page{position:absolute;left:70px;right:70px;top:410px;height:980px;overflow:hidden;border-radius:28px;background:#6ee7c8;box-shadow:0 30px 80px #0008}
-.page img{width:100%;display:block}
-.sun{position:absolute;left:0;right:0;bottom:0;height:300px;background-position:50% 0;background-size:1200px 300px;background-repeat:no-repeat;image-rendering:pixelated}
-.box.bad{background:#5a1a2b;color:#ffe3e8}
-.test{position:absolute;left:0;right:0;top:92px;text-align:center;font-weight:700;font-size:54px;line-height:1.2}.test i{font:normal 34px "IBM Plex Mono",monospace;color:#a7bfc7;margin-right:24px}
-.prog{position:absolute;left:40px;width:1000px;height:536px;box-sizing:border-box;border:3px solid #6ee7c8;border-radius:20px;overflow:hidden;background:#2a3d46}.prog.clone{border-color:#c22b4e}
-.who{position:relative;height:100px;padding:0 28px;display:flex;align-items:center;gap:20px;background:#6ee7c8;color:#0e171c}.clone .who{background:#5a1a2b;color:#ffe3e8}
-.who b{font-size:46px}.who small{font-size:22px;line-height:1.2;color:#ffc2cd}.who em{font:normal 700 26px "IBM Plex Sans",sans-serif;background:#0e171c;color:#6ee7c8;border-radius:8px;padding:5px 14px}
-.time{margin-left:auto;display:flex;align-items:baseline;gap:14px;font-size:32px}.time strong{font:400 58px "Departure Mono",monospace}
-.film{position:relative;height:430px;overflow:hidden}
-.score{position:absolute;left:60px;right:60px;top:510px;display:grid;grid-template-columns:1fr 290px 250px;gap:16px;align-items:center;font-size:42px;line-height:1.2;font-weight:600}
-.score b{font:400 66px "Departure Mono",monospace;background:#6ee7c8;color:#0e171c;border-radius:16px;height:170px;display:grid;place-content:center}.score .bad{background:#5a1a2b;color:#ffe3e8}
-.score.head-row{top:390px}.score.head-row b{font:700 40px "IBM Plex Sans",sans-serif;background:none;color:#6ee7c8;height:90px}.score.head-row .bad{color:#ff8fa3}
+.reel{background:#000;color:#fff;font:400 100px/1 "Departure Mono",monospace}
+.reel *{box-sizing:border-box}
+.big{position:absolute;white-space:pre;letter-spacing:-.02em;line-height:1.02}
+.word{position:absolute;left:48px;bottom:290px;white-space:pre;line-height:1;letter-spacing:-.03em;mix-blend-mode:difference;color:#fff}
+.row{position:absolute;left:0;right:0;height:192px;padding-left:36px;display:flex;align-items:center;font-size:150px;letter-spacing:-.02em;color:#3a4a52}
+.row.on{background:#4169ad;color:#fff}
+.url{position:absolute;left:0;right:0;top:0;height:560px;padding:210px 48px 0;background:#6ee7c8;color:#0e171c;line-height:1.05;letter-spacing:-.03em;white-space:pre}

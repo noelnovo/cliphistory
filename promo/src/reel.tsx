@@ -1,160 +1,83 @@
-import type { CSSProperties, ReactNode } from "react"
-import { AbsoluteFill, Audio, Easing, Freeze, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame } from "remotion"
+import type { ReactNode } from "react"
+import { AbsoluteFill, Audio, Freeze, Img, OffthreadVideo, Sequence, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion"
 import "./reel.css"
-import { BREATH, CUTS, WORDS, plan, type Lang, type Plan, type Scene } from "./script"
 
 const wait = delayRender("fonts")
-Promise.all([["IBM Plex Sans", "ibm-plex-sans-latin-wght-normal", "100 700"], ["IBM Plex Mono", "ibm-plex-mono-latin-400-normal", "400"], ["Departure Mono", "departure-mono-latin-400-normal", "400"]]
-  .map(([name, file, weight]) => new FontFace(name, `url(${staticFile(`${file}.woff2`)})`, { weight }).load())).then((all) => { all.forEach((f) => (document.fonts as unknown as Set<FontFace>).add(f)); continueRender(wait) })
+new FontFace("Departure Mono", `url(${staticFile("departure-mono-latin-400-normal.woff2")})`).load().then((f) => { (document.fonts as unknown as Set<FontFace>).add(f); continueRender(wait) })
 
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const
-const soft = Easing.inOut(Easing.cubic)
-const ramp = (f: number, from: number, to: number, easing: (n: number) => number = Easing.out(Easing.cubic)) => interpolate(f, [from, to], [0, 1], { ...clamp, easing })
-const pop = (f: number, at: number) => spring({ frame: f - at, fps: 30, config: { damping: 18, stiffness: 150, mass: 0.7 } })
-const press = (f: number, at: number) => interpolate(f, [at - 3, at, at + 7], [0, 1, 0], clamp)
-/* Enters from below. */
-const rise = (f: number, at: number, by = 70): CSSProperties => { const p = pop(f, at); return { opacity: Math.min(1, p * 2), transform: `translateY(${(1 - p) * by}px)` } }
+/* Everything is cut on the beats of a 128 BPM song. The drop is on beat 16. */
+const b = (beat: number) => Math.round(beat * 28.125)
+export const LENGTH = b(64)
+const WORDS = {
+  en: { what: "clipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", part: "swap\nany part", language: "in any\nlanguage", free: "free. MIT." },
+  es: { what: "historial\nde copias\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", part: "cambia\nuna parte", language: "en tu\nlenguaje", free: "gratis. MIT." },
+}
+type Lang = keyof typeof WORDS
 
-type Part = { f: number; at: number[]; w: (typeof WORDS)["es"] }
-const Sound = ({ at, file, volume = 0.25 }: { at: number; file: string; volume?: number }) => <Sequence from={Math.max(0, at)} layout="none"><Audio src={staticFile(`audio/${file}.mp3`)} volume={volume} /></Sequence>
-const Typed = ({ f, at, text, speed = 1.1 }: { f: number; at: number; text: string; speed?: number }) => <>{text.slice(0, Math.max(0, Math.floor((f - at) * speed)))}</>
-function Keys({ f, at, names, y, small }: { f: number; at: number; names: string[]; y: number; small?: boolean }) {
-  return <div className={small ? "keys small" : "keys"} style={{ top: y, ...(small ? { opacity: ramp(f, at - 8, at - 3) * (1 - ramp(f, at + 24, at + 32)) } : {}) }}>{names.map((k, i) => { const d = press(f, at + i * 3); return <kbd key={k} style={{ transform: `translateY(${d * 12}px)`, boxShadow: `0 ${16 - d * 12}px 0 #9aa8bf` }}>{k}</kbd> })}</div>
+/* A real recording. The point `at` of the recording goes to the middle of the screen, and `z` is the zoom. */
+type View = { at: [number, number]; z: number; bg?: string }
+type Take = { file: string; from: number; still?: boolean; wide?: boolean } & View
+const Y = 820
+function Shot({ file, from, still, wide, at, z, bg, hit }: Take & { hit?: boolean }) {
+  const f = useCurrentFrame(), w = wide ? 1440 : 1080, h = wide ? 1400 : 1920
+  const s = z * (hit ? 1 + 0.09 * Math.exp(-f / 2.6) : 1) * (1 + f * 0.0005)
+  const keep = (v: number, size: number, room: number) => (bg ? v : Math.min(0, Math.max(room - size * s, v)))
+  const film = <OffthreadVideo src={staticFile(`take/${file}.mp4`)} startFrom={still ? 0 : from} muted style={{ position: "absolute", width: w * s, height: h * s, left: keep(540 - at[0] * s, w, 1080), top: keep(Y - at[1] * s, h, 1920) }} />
+  return <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>{still ? <Freeze frame={from}>{film}</Freeze> : film}</AbsoluteFill>
 }
+/* The picker alone, from edge to edge. */
+const Picker = ({ file, from, z = 1, x = 0, hit }: { file: string; from: number; z?: number; x?: number; hit?: boolean }) => { const f = useCurrentFrame(), s = 0.874 * z * (hit ? 1 + 0.06 * Math.exp(-f / 2.6) : 1)
+  return <AbsoluteFill style={{ background: "#1b1b1b" }}><div style={{ position: "absolute", left: 0, top: 130, width: 1080, height: z > 1 ? 800 : 1040, overflow: "hidden" }}><Freeze frame={from}><OffthreadVideo src={staticFile(`take/${file}.mp4`)} muted style={{ position: "absolute", width: 1440 * s, height: 1400 * s, left: -(96 + x) * s, top: -97 * s }} /></Freeze></div></AbsoluteFill> }
+const Cut = ({ from, to, children }: { from: number; to: number; children: ReactNode }) => <Sequence from={b(from)} durationInFrames={b(to) - b(from)}>{children}</Sequence>
+const Word = ({ children, size = 190 }: { children: string; size?: number }) => <div className="word" style={{ fontSize: size }}>{children}</div>
+const Sound = ({ at, file, volume = 0.5 }: { at: number; file: string; volume?: number }) => <Sequence from={b(at)} layout="none"><Audio src={staticFile(`audio/${file}.mp3`)} volume={volume} /></Sequence>
 
-/* One program: its name and colour never change, and its stopwatch runs with the film. A time without an end never stops. */
-type Time = { from: number; to?: number; doing: string; done: string }
-function Program({ f, file, clone, top, size, zoom, y = 0, times, w }: { f: number; file: string; clone?: boolean; top: number; size: [number, number]; zoom: number; y?: number; times: Time[]; w: Part["w"] }) {
-  const t = times.filter((x) => f >= x.from).pop(), stopped = !!t?.to && f >= t.to, sec = t ? ((stopped ? t.to! : f) - t.from) / 30 : 0
-  return <div className={clone ? "prog clone" : "prog"} style={{ top }}>
-    <div className="who"><b>{clone ? w.clone : w.ours}</b>{clone ? <small>Windows 11 Clipboard<br />History For Linux 0.7.1</small> : <em>{w.mine}</em>}
-      {t && <span className={stopped ? "time done" : "time"}><strong>{sec.toFixed(1).replace(".", w.comma)} s</strong>{stopped ? t.done : t.doing}</span>}</div>
-    <div className="film"><Freeze frame={Math.max(0, f)}><OffthreadVideo src={staticFile(file)} muted style={{ position: "absolute", width: size[0] * zoom, height: size[1] * zoom, left: (994 - size[0] * zoom) / 2, top: -y * zoom }} /></Freeze></div></div>
+/* The picker before each paste, and the moment of the paste. */
+const PICK: View = { at: [540, 900], z: 1.12 }
+const TERM = "#0b1115"
+const PASTE: Record<string, { name: string; pick: Take; done: Take }> = {
+  term: { name: "terminal", pick: { file: "h2", from: 196, ...PICK }, done: { file: "h2", from: 227, at: [462, 62], z: 1.17, bg: TERM } },
+  code: { name: "IDE", pick: { file: "h1", from: 262, ...PICK }, done: { file: "h1", from: 319, at: [500, 420], z: 1.08, bg: "#1f1f1f" } },
+  writer: { name: "Writer", pick: { file: "h1", from: 457, ...PICK }, done: { file: "h1", from: 504, at: [540, 800], z: 1.06 } },
+  calc: { name: "Calc", pick: { file: "h1", from: 640, ...PICK }, done: { file: "h1", from: 698, at: [420, 560], z: 1.75 } },
+  web: { name: "browser", pick: { file: "h2", from: 345, ...PICK }, done: { file: "h2", from: 379, at: [420, 790], z: 1.3 } },
+  ssh: { name: "terminal", pick: { file: "h3", from: 140, ...PICK }, done: { file: "h3", from: 157, at: [520, 75], z: 1.02, bg: TERM } },
+  url: { name: "browser", pick: { file: "h3", from: 446, ...PICK }, done: { file: "h3", from: 480, at: [420, 800], z: 1.3 } },
 }
-const Test = ({ n, title, note, children }: { n: number; title: string; note: string; children: ReactNode }) => <AbsoluteFill><div className="test"><i>{n}/3</i>{title}</div>{children}<div className="note" style={{ top: 1404 }}>{note}</div></AbsoluteFill>
-const TOP = 190, LOW = 752
+const Paste = ({ id, from, hit, to }: { id: string; from: number; hit: number; to: number }) => { const p = PASTE[id]; return <>
+  {hit > from && <Cut from={from} to={hit}><Shot {...p.pick} /><Word>Super+V</Word></Cut>}
+  <Cut from={hit} to={to}><Shot {...p.done} hit /><Word>{p.name}</Word></Cut><Sound at={hit} file="tap" /></> }
 
-/* 1. The arrow is held down for 2.7 seconds in a list of 500. The stopwatch starts when it is released. */
-const Nav = ({ f, w }: Part) => {
-  const down = f >= 15 && f < 96, time = (to: number): Time[] => [{ from: 96, to, doing: w.stopping, done: w.stopped }]
-  return <Test n={1} title={w.t1} note={w.n1}><Program f={f} w={w} clone top={TOP} file="nav-clone.mp4" size={[360, 480]} zoom={1.27} y={120} times={time(139)} />
-    <Program f={f} w={w} top={LOW} file="nav-ours.mp4" size={[560, 520]} zoom={1.25} y={4} times={time(100)} />
-    <div className="keys small" style={{ top: 1306 }}><kbd style={down ? { transform: "translateY(8px)", boxShadow: "0 4px 0 #9aa8bf" } : { background: "#22333b", color: "#a7bfc7", boxShadow: "0 12px 0 #14212a" }}>↓</kbd></div>
-    <Sound at={13} file="key" /><Sound at={96} file="tap" volume={0.3} /></Test>
-}
-/* 2. From the launch to the list. Median of five starts: 0.17 and 1.72 seconds. */
-const Boot = ({ f, w }: Part) => {
-  const time = (to: number): Time[] => [{ from: 30, to, doing: w.starting, done: w.started }]
-  return <Test n={2} title={w.t2} note={w.n2}><Program f={f} w={w} clone top={TOP} file="boot-clone.mp4" size={[700, 640]} zoom={0.85} y={20} times={time(82)} />
-    <Program f={f} w={w} top={LOW} file="boot-ours.mp4" size={[700, 640]} zoom={0.85} y={60} times={time(35)} />
-    <Sound at={29} file="key" /><Sound at={35} file="done" volume={0.25} /></Test>
-}
-/* 3. There is a 4K screenshot in the clipboard already. */
-const Picks = ({ f, w }: Part) => {
-  const s = (t: number) => Math.round(t * 30)
-  return <Test n={3} title={w.t3} note={w.n3}><Program f={f} w={w} clone top={TOP} file="img-clone.mp4" size={[1200, 760]} zoom={0.8283} y={125} times={[{ from: s(0.54), to: s(2.57), doing: w.opening, done: w.opened }, { from: s(3.97), doing: w.pasting, done: w.never }]} />
-    <Program f={f} w={w} top={LOW} file="img-ours.mp4" size={[1200, 760]} zoom={0.8283} y={125} times={[{ from: s(0.54), to: s(0.74), doing: w.opening, done: w.opened }, { from: s(3.97), to: s(4.08), doing: w.pasting, done: w.pasted }]} />
-    <Keys f={f} at={s(0.54)} names={["Super", "V"]} y={1306} small /><Keys f={f} at={s(3.97)} names={["Enter"]} y={1306} small />
-    {[0.54, 0.64, 2.74, 3.36, 3.97].map((t) => <Sound key={t} at={s(t) - 2} file="key" />)}<Sound at={s(4.2)} file="done" volume={0.25} /></Test>
-}
-const Score = ({ f, w }: Part) => {
-  const s = (n: string) => n.replace(".", w.comma) + " s"
-  return <AbsoluteFill><div className="test" style={{ top: 230 }}>{w.sum}</div><div className="score head-row"><span /><b>{w.ours}</b><b className="bad">{w.clone}</b></div>
-    {[[w.s1, s("0.1"), s("1.4")], [w.s2, s("0.2"), s("1.7")], [w.s3, s("0.1"), w.none]].map(([what, ours, theirs], i) => <div key={what} className="score" style={{ top: 510 + i * 230, ...rise(f, 8 + i * 14, 40) }}><span>{what}</span><b>{ours}</b><b className="bad">{theirs}</b></div>)}
-    <div className="note" style={{ top: 1404 }}>{w.filmed}</div>{[8, 22, 36].map((a) => <Sound key={a} at={a} file="tap" volume={0.3} />)}</AbsoluteFill>
-}
+/* Four programs on one screen, one more with each beat. The song is silent here. */
+const Wall = () => <>{["term", "code", "writer", "calc"].map((id, i) => <Cut key={id} from={12 + i} to={15.75}><div style={{ position: "absolute", left: (i % 2) * 540, top: i > 1 ? 960 : 0, width: 1080, height: 1920, transform: "scale(.5)", transformOrigin: "0 0", clipPath: "inset(0)" }}><Shot {...PASTE[id].done} from={PASTE[id].done.from + 10} still hit /></div></Cut>)}
+  {[12, 13, 14, 15].map((x) => <Sound key={x} at={x} file="tap" volume={0.7} />)}</>
 
-/* What each one does inside. */
-const Why = ({ f, at, w }: Part) => {
-  const col = (x: number, y: number, name: string, small: string, cls: string, a: number) => <div className={`box ${cls}`} style={{ left: x, width: 455, top: y, height: 200, padding: "0 20px", display: "grid", placeContent: "center", textAlign: "center", ...rise(f, a, 40) }}><b style={{ fontSize: 46 }}>{name}</b><span style={{ fontSize: 32 }}>{small}</span></div>
-  const name = (x: number, t: string, color: string) => <div className="at" style={{ left: x, top: 330, width: 455, textAlign: "center", fontWeight: 700, fontSize: 46, color }}>{t}</div>
-  const ours = at[3] + 4
-  return <AbsoluteFill>{name(70, w.clone, "#ff8fa3")}{name(555, w.ours, "#6ee7c8")}
-    {col(70, 440, "WebKit", w.web, "bad", at[0] + 8)}{col(70, 670, "React", w.rows, "bad", at[1] + 8)}{col(70, 900, "500 ms", w.often, "bad", at[2] + 8)}
-    {col(555, 440, "Rust", w.binary, "mint", ours)}{col(555, 670, "OpenGL", w.draws, "mint", ours + 12)}{col(555, 900, w.wait, w.waits, "mint", ours + 24)}
-    <div className="note" style={{ top: 1200, opacity: ramp(f, 40, 52) }}>{w.source}</div>
-    {[at[0] + 8, at[1] + 8, at[2] + 8, ours, ours + 12, ours + 24].map((a) => <Sound key={a} at={a} file="tap" volume={0.3} />)}</AbsoluteFill>
-}
+/* The name as a history list. The selection stops on the middle row. */
+const Name = () => { const f = useCurrentFrame(), on = Math.min(5, Math.floor(f / (28.125 / 4))); return <AbsoluteFill>{Array.from({ length: 10 }, (_, i) => <div key={i} className={i === on ? "row on" : "row"} style={{ top: i * 192 }}>cliphistory</div>)}</AbsoluteFill> }
+const Full = ({ children, size, bg, ink }: { children: string; size: number; bg: string; ink: string }) => <AbsoluteFill style={{ background: bg }}><div className="big" style={{ fontSize: size, color: ink, left: 48, top: Y, transform: "translateY(-50%)" }}>{children}</div></AbsoluteFill>
+const SYSTEMS: [string, number, string, string][] = [["Wayland", 224, "#6ee7c8", "#0e171c"], ["X11", 540, "#0e171c", "#6ee7c8"], ["GNOME", 326, "#4169ad", "#fff"], ["KDE", 540, "#0e171c", "#fff"], ["Sway", 400, "#6ee7c8", "#0e171c"], ["Hyprland", 196, "#0e171c", "#6ee7c8"]]
 
-/* 4. The daemon sleeps until the compositor tells it that something was copied. */
-const Sleep = ({ f, at, w }: Part) => {
-  const go = at[1] + 14, save = go + 34, awake = f >= go + 16 && f < save + 40
-  const down = (from: number) => ramp(f, from, from + 18, soft)
-  const dot = (from: number, y: number, h: number) => f > from && f < from + 18 && <div className="at" style={{ left: 523, top: y + down(from) * h, width: 34, height: 34, borderRadius: 17, background: "#6ee7c8" }} />
-  return <AbsoluteFill>
-    <div className="box dark" style={{ left: 190, right: 190, top: 240, textAlign: "center" }}><b>Compositor</b>{f > go - 14 ? w.copied : w.or}</div>
-    {[[418, 162], [830, 160]].map(([y, h]) => <div key={y} className="at" style={{ left: 537, top: y, width: 6, height: h, background: "#3b5560" }} />)}
-    <div className={awake ? "box mint" : "box dark"} style={{ left: 190, right: 190, top: 580, height: 250, textAlign: "center" }}><b style={{ fontSize: 60, marginTop: 14 }}>cliphistory</b>{awake ? w.awake : <>{w.asleep}{["", ".", "..", "..."][Math.floor(f / 14) % 4]}</>}</div>
-    {dot(go, 410, 150)}{dot(save, 830, 140)}
-    <div className="box dark" style={{ left: 190, right: 190, top: 990, textAlign: "center" }}><b>SQLite</b>{f > save + 18 ? w.saved : w.history}</div>
-    <div className="num" style={{ left: 90, top: 1235, fontSize: 121, color: "#6ee7c8", ...rise(f, at[2]) }}>8 MB</div><div className="num" style={{ left: 570, top: 1235, fontSize: 121, color: "#6ee7c8", ...rise(f, at[2] + 34) }}>0 CPU</div>
-    <div className="note" style={{ top: 1378, opacity: ramp(f, at[2] + 10, at[2] + 20) }}>{w.measured}</div>
-    <Sound at={go - 14} file="key" /><Sound at={go + 14} file="tap" /><Sound at={save + 16} file="tap" volume={0.3} />
-  </AbsoluteFill>
-}
+const Page = () => { const f = useCurrentFrame(), stops = [0, 0, 1220, 4320, 6780, 7890], i = Math.min(5, Math.floor(f / 28.125)), t = Math.min(1, (f - b(i)) / 11), ease = 1 - (1 - t) ** 4, from = stops[Math.max(0, i - 1)]
+  return <Img src={staticFile("site.jpg")} style={{ position: "absolute", width: 1080, top: -(from + (stops[i] - from) * ease) }} /> }
 
-/* A real recording. Each part plays from one of its moments, and then waits for the next line. */
-function Take({ f, file, parts, cam, back }: { f: number; file: string; parts: [number, number, number][]; cam: [number, number][]; back?: string }) {
-  const p = parts.filter((x) => f >= x[0]).pop() ?? parts[0], now = Math.min(p[2], p[1] + (f - p[0]) / 30)
-  const y = interpolate(f, cam.map((c) => c[0]), cam.map((c) => c[1]), { ...clamp, easing: soft })
-  return <AbsoluteFill style={{ background: back }}><AbsoluteFill style={{ transform: `translateY(${y}px)` }}><Freeze frame={Math.max(0, Math.round(now * 30))}><OffthreadVideo src={staticFile(file)} muted /></Freeze></AbsoluteFill></AbsoluteFill>
-}
-const Text = ({ f, at }: Part) => {
-  const open = at[2] + 14, type = at[3] + 4, enter = at[4] + 8
-  return <><Take f={f} file="text.mp4" back="#141b25" parts={[[0, 0, 1.6], [open, 1.7, 3.1], [type, 3.15, 4.8], [enter, 4.95, 7.5]]} cam={[[0, 420], [open - 4, 420], [open + 16, -80], [enter + 8, -80], [enter + 28, 420]]} />
-    <Keys f={f} at={open} names={["Super", "V"]} y={1345} small /><Keys f={f} at={type + 6} names={["s", "s", "h"].map((k, i) => (i === 1 ? "s " : k))} y={1345} small /><Keys f={f} at={enter} names={["Enter"]} y={1345} small />
-    <Sound at={2} file="wrong" volume={0.25} />{[open, open + 3, type + 6, type + 12, type + 18, enter].map((a) => <Sound key={a} at={a - 2} file="key" />)}<Sound at={enter + 14} file="done" volume={0.3} /></>
-}
-/* 6. Where it works, and then the real page. */
-const End = ({ f, at, w }: Part) => {
-  const url = "cliphistory.noelnovo.dev", go = at[2] - 4, open = ramp(f, go + 34, go + 58), typed = Math.floor(ramp(f, go + 4, go + 32, Easing.linear) * url.length)
-  return <AbsoluteFill>
-    <div style={{ opacity: 1 - ramp(f, go - 8, go) }}><div className="sun" style={{ backgroundImage: `url(${staticFile("moon.png")})` }} /><div className="head" style={{ top: 330, ...rise(f, 0) }}>{w.where}</div>
-      {[["Sway, Hyprland", w.yes, 6], ["X11", w.yes, 24], ["GNOME", w.yes, at[1] + 2], ["KDE Plasma 6", w.yes, at[1] + 20]].map(([a, b, n], i) => <div key={a} className="row" style={{ top: 500 + i * 130, ...rise(f, n as number, 40) }}><span>{a}</span><span>{b}</span></div>)}</div>
-    {f >= go && <><div className="address" style={rise(f, go)}>{url.slice(0, typed)}<i style={{ opacity: f < go + 40 ? 1 : 0 }} /></div>
-      <div className="page" style={{ transform: `translateY(${(1 - open) * 1500}px)` }}><Img src={staticFile("site.jpg")} style={{ transform: `translateY(${-ramp(f, go + 80, go + 210, soft) * 1240}px)` }} /></div></>}
-    {[0, 6, 12, 18, 24].map((n) => <Sound key={n} at={go + 5 + n} file="key" volume={0.3} />)}<Sound at={go + 32} file="swoosh" volume={0.3} />
-  </AbsoluteFill>
-}
-
-const SCENES: Record<Scene, (p: Part) => ReactNode> = { nav: Nav, boot: Boot, picks: Picks, score: Score, why: Why, sleep: Sleep, text: Text, end: End }
-function Play({ part, lang }: { part: Plan; lang: Lang }) {
-  const f = useCurrentFrame(), View = SCENES[part.name], i = Math.max(0, part.at.filter((a) => f >= a).length - 1)
-  return <AbsoluteFill className="reel">{View({ f, at: part.at, w: WORDS[lang] })}<div className="sub" style={{ opacity: ramp(f, part.at[i], part.at[i] + 4) }}>{part.lines[i].t}</div></AbsoluteFill>
-}
-/* The recorded voice: every cut of a line, one after the other. */
-function Voice({ part, lang }: { part: Plan; lang: Lang }) {
-  return <>{part.at.flatMap((start, i) => { let at = start; return (CUTS[lang]?.[`${part.name}:${i}`] ?? []).map(([a, b]) => {
-    const from = at, long = Math.round((b - a) * 30); at += long + Math.round(BREATH * 30)
-    return <Sequence key={a} from={part.from + from} durationInFrames={long} layout="none"><Audio src={staticFile(`voice-${lang}.wav`)} startFrom={Math.round(a * 30)} volume={(n) => interpolate(n, [0, 1, long - 2, long], [0, 1, 1, 0], clamp)} /></Sequence>
-  }) })}</>
-}
-export type Props = { lang: Lang; music: string }
-export const Reel = ({ lang, music }: Props) => {
-  const { all, length } = plan(lang), voice = !!CUTS[lang]
+export function Reel({ lang }: { lang: Lang }) {
+  const w = WORDS[lang], log = { file: "f3", still: true, wide: true, at: [720, 560] as [number, number], z: 0.75, bg: TERM }
   return <AbsoluteFill className="reel">
-    {all.map((p, i) => <Sequence key={p.name} from={p.from} durationInFrames={(all[i + 1]?.from ?? length) - p.from}><Play part={p} lang={lang} /></Sequence>)}
-    <Audio src={staticFile(`audio/${music}.mp3`)} loop volume={(n) => (voice ? 0.13 : 0.5) * interpolate(n, [0, 10, length - 45, length - 2], [0, 1, 1, 0], clamp)} />
-    {voice && all.map((p) => <Voice key={p.name} part={p} lang={lang} />)}
+    <Paste id="term" from={0} hit={1} to={2} /><Paste id="code" from={2} hit={3} to={4} /><Paste id="writer" from={4} hit={5} to={6} /><Paste id="calc" from={6} hit={7} to={8} /><Paste id="web" from={8} hit={9} to={10} />
+    <Paste id="ssh" from={10} hit={10} to={10.5} /><Paste id="code" from={10.5} hit={10.5} to={11} /><Paste id="writer" from={11} hit={11} to={11.5} /><Paste id="url" from={11.5} hit={11.5} to={12} />
+    <Wall />
+    <Cut from={16} to={18}><Name /></Cut><Cut from={18} to={20}><Full size={lang === "en" ? 176 : 158} bg="#4169ad" ink="#fff">{w.what}</Full></Cut>
+    {([[20, 150], [21, 192], [21.5, 195], [22, 215]] as const).map(([x, from], i, all) => <Cut key={x} from={x} to={all[i + 1]?.[0] ?? 23}><Picker file="f1" from={from} /></Cut>)}
+    <Cut from={23} to={24.5}><Picker file="f1" from={215} z={1.5} hit /></Cut><Cut from={24.5} to={26}><Shot {...PASTE.ssh.done} at={[520, 0]} hit /></Cut><Cut from={20} to={26}><Word size={lang === "en" ? 260 : 160}>{w.search}</Word></Cut>
+    {([[26, 215], [27, 262], [27.5, 284], [28, 296], [28.5, 312]] as const).map(([x, from], i, all) => <Cut key={x} from={x} to={all[i + 1]?.[0] ?? 29}><Picker file="f2" from={from} /></Cut>)}
+    <Cut from={29} to={30.5}><Shot {...PASTE.writer.done} at={[540, 900]} z={1.1} hit /></Cut><Cut from={30.5} to={32}><Shot {...PASTE.writer.done} from={530} still at={[690, 960]} z={1.75} hit /></Cut><Cut from={26} to={32}><Word size={lang === "en" ? 262 : 200}>{w.images}</Word></Cut>
+    {([[32, 142], [33, 160], [34, 212], [35, 260], [36, 304], [37, 358]] as const).map(([x, from], i, all) => <Cut key={x} from={x} to={all[i + 1]?.[0] ?? 38}><Shot {...log} from={from} /></Cut>)}
+    <Cut from={32} to={38}><Word size={lang === "en" ? 250 : 220}>{w.event}</Word></Cut><Cut from={38} to={40}><Full size={lang === "en" ? 226 : 220} bg="#6ee7c8" ink="#0e171c">{w.poll}</Full></Cut>
+    <Cut from={40} to={42}><Shot file="f4" wide from={118} at={[720, 200]} z={0.78} bg={TERM} /></Cut><Cut from={42} to={44}><Shot file="f4" still wide from={200} at={[375, 200]} z={2.05} hit bg={TERM} /></Cut><Cut from={40} to={44}><Word size={176}>{w.cpu}</Word></Cut>
+    <Cut from={44} to={46}><Shot file="f5" still wide from={30} at={[720, 900]} z={0.75} bg="#1f1f1f" /><Word size={lang === "en" ? 200 : 180}>{w.part}</Word></Cut><Cut from={46} to={48}><Shot file="f5" still wide from={30} at={[568, 1000]} z={0.95} hit bg="#1f1f1f" /><Word size={200}>{w.language}</Word></Cut>
+    {SYSTEMS.map(([name, size, bg, ink], i) => <Cut key={name} from={48 + i} to={49 + i}><Full {...{ size, bg, ink }}>{name}</Full></Cut>)}
+    <Cut from={54} to={60}><Page /></Cut>
+    <Cut from={60} to={64}><Img src={staticFile("site.jpg")} style={{ position: "absolute", width: 1080, top: 505 }} /><div className="url" style={{ fontSize: 124 }}>{"cliphistory\n.noelnovo.dev"}</div></Cut><Cut from={62} to={64}><Img src={staticFile("site.jpg")} style={{ position: "absolute", width: 1080, top: 635 }} /><div className="url" style={{ fontSize: 124, height: 690 }}>{`cliphistory\n.noelnovo.dev\n\n`}<span style={{ position: "absolute", left: 48, top: 510 }}>{w.free}</span></div></Cut>
+    {[0, 2, 4, 6, 8, 21, 21.5, 22, 27, 27.5, 28, 28.5].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[23, 24.5, 29, 30.5, 33, 34, 35, 36, 37, 42].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
   </AbsoluteFill>
 }
-
-/* The cut without a voice. Its grid is 120 beats a minute, so a beat is 15 frames and a bar is 60. Every scene starts on a bar,
-   and OFFSET moves the recording so that its key falls on a beat. The music is added after the render. */
-const BEAT: { name: Scene; long: number; offset: number; at: number[]; say: Record<Lang, [number, string][]> }[] = [
-  { name: "nav", long: 180, offset: 6, at: [0], say: { en: [[0, "500 copies. Which one stops first?"], [90, "I let go of the arrow."], [133, "The clone stops now."]], es: [[0, "500 copias. ¿Cuál para antes?"], [90, "Suelto la flecha."], [133, "El clon para ahora."]] } },
-  { name: "boot", long: 120, offset: 0, at: [0], say: { en: [[0, "Both start at the same time."], [82, "Now the clone is ready too."]], es: [[0, "Los arranco a la vez."], [82, "Ahora sí, el clon."]] } },
-  { name: "picks", long: 180, offset: -1, at: [0], say: { en: [[0, "Paste a 4K screenshot."], [120, "Enter."], [150, "Only one of them pasted it."]], es: [[0, "Pego una captura 4K."], [120, "Enter."], [150, "Solo uno la ha pegado."]] } },
-  { name: "score", long: 120, offset: 0, at: [0], say: { en: [[0, "Same machine, same keys."]], es: [[0, "Mismo equipo, mismas teclas."]] } },
-  { name: "sleep", long: 120, offset: 0, at: [0, 16, 45], say: { en: [[0, "It sleeps until you copy."]], es: [[0, "Duerme hasta que copias."]] } },
-  { name: "end", long: 300, offset: 0, at: [0, 24, 64], say: { en: [[0, "On your desktop too."], [60, "Free and open source."]], es: [[0, "También en tu escritorio."], [60, "Gratis y de código abierto."]] } },
-]
-export const BEAT_LENGTH = BEAT.reduce((n, b) => n + b.long, 0)
-function Bar({ part, lang }: { part: (typeof BEAT)[number]; lang: Lang }) {
-  const f = useCurrentFrame(), View = SCENES[part.name], [from, text] = part.say[lang].filter(([a]) => f >= a).pop()!
-  const zoom = 1 + 0.06 * (1 - ramp(f, 0, 8)) + 0.012 * (1 - ramp(f % 15, 0, 9))
-  return <AbsoluteFill className="reel"><AbsoluteFill style={{ transform: `scale(${zoom})` }}><Sequence from={-part.offset} layout="none"><Shifted view={View} at={part.at} lang={lang} /></Sequence></AbsoluteFill>
-    <div className="sub" style={{ opacity: ramp(f, from, from + 3) }}>{text}</div></AbsoluteFill>
-}
-const Shifted = ({ view, at, lang }: { view: (p: Part) => ReactNode; at: number[]; lang: Lang }) => <>{view({ f: useCurrentFrame(), at, w: WORDS[lang] })}</>
-export const Beat = ({ lang }: { lang: Lang }) => <AbsoluteFill className="reel">{BEAT.map((b, i) => <Sequence key={b.name} from={BEAT.slice(0, i).reduce((n, x) => n + x.long, 0)} durationInFrames={b.long}><Bar part={b} lang={lang} /></Sequence>)}</AbsoluteFill>

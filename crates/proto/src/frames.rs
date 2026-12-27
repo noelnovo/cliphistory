@@ -16,6 +16,9 @@ pub enum ClipboardToHost {
     Ready { protocol_version: u32 },
     /// Clipboard changed.
     Event { content: Content },
+    /// The module now owns the clipboard with the last
+    /// [`HostToClipboard::SetClipboard`] payload, so it can be pasted.
+    Claimed,
     /// Reply to [`HostToClipboard::Ping`].
     Pong,
     /// Non-fatal error report.
@@ -211,6 +214,7 @@ mod tests {
                 content: Content::Text { text: "x".into() },
             },
             ClipboardToHost::Pong,
+            ClipboardToHost::Claimed,
             ClipboardToHost::Error {
                 message: "boom".into(),
             },

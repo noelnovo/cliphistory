@@ -43,10 +43,12 @@ pub(crate) fn copy_entry(st: &Shared, id: i64) -> IpcResponse {
         Err(e) => return IpcResponse::err(format!("{e:#}")),
     };
     let load = t0.elapsed();
+    let (claimed_tx, claimed) = std::sync::mpsc::channel();
+    *st.on_claimed.lock().unwrap() = Some(claimed_tx);
     send_to_clipboard(st, &content);
     let sent = t0.elapsed();
     let _ = st.storage.mark_used(id);
-    trigger_auto_paste(st);
+    trigger_auto_paste(st, claimed);
     log::info!(
         "copy {id}: payload {}B, load={load:?} clipboard_write={:?} total={:?}",
         content.bytes().len(),
@@ -58,24 +60,24 @@ pub(crate) fn copy_entry(st: &Shared, id: i64) -> IpcResponse {
 
 /// Replay the paste shortcut into the focused window, honouring:
 /// `paste_command` override > native paster module > external tool.
-fn trigger_auto_paste(st: &Shared) {
+fn trigger_auto_paste(st: &Shared, claimed: std::sync::mpsc::Receiver<()>) {
     if !st.cfg.general.auto_paste {
         return;
     }
-    let delay = st.cfg.general.paste_delay_ms;
+    let ready = paste::Ready::new(claimed, st.cfg.general.paste_delay_ms);
 
     if let Some(cmd) = st.paste_command_override() {
-        paste::schedule_command(cmd.to_string(), delay);
+        paste::schedule_command(cmd.to_string(), ready);
         return;
     }
 
     if let Some(tx) = st.paster_tx.read().unwrap().clone() {
-        paste::schedule_module(tx, delay);
+        paste::schedule_module(tx, ready);
         return;
     }
 
     match paste::find_tool(st.session) {
-        Some(cmd) => paste::schedule_command(cmd.to_string(), delay),
+        Some(cmd) => paste::schedule_command(cmd.to_string(), ready),
         None => log::warn!("auto-paste enabled but no paster module or injection tool found"),
     }
 }

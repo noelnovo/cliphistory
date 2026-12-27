@@ -74,6 +74,7 @@ fn run_inner(cfg: Config, socket_path: std::path::PathBuf) -> Result<()> {
         clipboard_id: Arc::new(RwLock::new(String::new())),
         paster_tx: Arc::new(RwLock::new(None)),
         paster_id: Arc::new(RwLock::new(String::new())),
+        on_claimed: Arc::default(),
         frontend_id: Arc::new(RwLock::new(String::new())),
         history_watchers: Arc::new(Mutex::new(Vec::new())),
         started_at: unix_now(),
@@ -131,6 +132,11 @@ fn run_inner(cfg: Config, socket_path: std::path::PathBuf) -> Result<()> {
         match event {
             AppEvent::FromClipboard(ClipboardToHost::Event { content }) => {
                 handle_clipboard_event(&shared, content);
+            }
+            AppEvent::FromClipboard(ClipboardToHost::Claimed) => {
+                if let Some(tx) = shared.on_claimed.lock().unwrap().take() {
+                    let _ = tx.send(());
+                }
             }
             AppEvent::FromClipboard(frame) => {
                 log::debug!("clipboard module frame: {frame:?}");

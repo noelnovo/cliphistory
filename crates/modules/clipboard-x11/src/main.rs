@@ -93,11 +93,12 @@ impl PollingReader for X11Reader {
         std::thread::spawn({
             let content = content.clone();
             move || {
-                if let Err(e) = set_clipboard(&content) {
-                    let _ = mcommon::emit(&ClipboardToHost::Error {
+                let _ = mcommon::emit(&match set_clipboard(&content) {
+                    Ok(()) => ClipboardToHost::Claimed,
+                    Err(e) => ClipboardToHost::Error {
                         message: format!("set-clipboard failed: {e:#}"),
-                    });
-                }
+                    },
+                });
             }
         });
     }
@@ -179,13 +180,13 @@ fn run_xclip_output(args: &[&str]) -> Result<Vec<u8>> {
     Ok(out.stdout)
 }
 
-/// Claim CLIPBOARD, then also PRIMARY: terminals read PRIMARY on Shift+Insert.
+/// Claim PRIMARY too: terminals read it on Shift+Insert. CLIPBOARD goes last
+/// because it wakes our own watcher, which reads it back.
 fn set_clipboard(content: &Content) -> Result<()> {
-    claim(content, "clipboard")?;
     if let Err(e) = claim(content, "primary") {
         log::debug!("primary selection claim failed: {e:#}");
     }
-    Ok(())
+    claim(content, "clipboard")
 }
 
 fn claim(content: &Content, selection: &str) -> Result<()> {
@@ -209,9 +210,8 @@ fn claim(content: &Content, selection: &str) -> Result<()> {
         stdin.flush()?;
         // Dropping stdin lets xclip fork its serving child and exit.
     }
-    // Detached: wait in background so slow forks never block us.
-    std::thread::spawn(move || {
-        let _ = child.wait();
-    });
+    // The parent exits once it owns the selection. Callers run detached.
+    let status = child.wait()?;
+    anyhow::ensure!(status.success(), "{TOOL} failed: {status}");
     Ok(())
 }

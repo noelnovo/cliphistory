@@ -21,6 +21,8 @@ pub(crate) struct Shared {
     pub(crate) clipboard_id: Arc<RwLock<String>>,
     pub(crate) paster_tx: Arc<RwLock<Option<Sender<HostToPaster>>>>,
     pub(crate) paster_id: Arc<RwLock<String>>,
+    /// Wakes the paste that waits for the clipboard module's `Claimed`.
+    pub(crate) on_claimed: Arc<Mutex<Option<Sender<()>>>>,
     pub(crate) frontend_id: Arc<RwLock<String>>,
     /// Frontends subscribed via `WatchHistory`: one wake signal per open
     /// subscription. A dead receiver makes `send` fail, which is how the

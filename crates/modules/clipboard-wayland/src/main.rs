@@ -95,8 +95,11 @@ impl PollingReader for WaylandReader {
                     content.bytes().len(),
                     content.kind()
                 );
-                if let Err(e) = result {
-                    log_frame_error(&format!("set-clipboard failed: {e:#}"));
+                match result {
+                    Ok(()) => {
+                        let _ = mcommon::emit(&ClipboardToHost::Claimed);
+                    }
+                    Err(e) => log_frame_error(&format!("set-clipboard failed: {e:#}")),
                 }
             }
         });
@@ -212,12 +215,12 @@ fn set_clipboard(content: &Content) -> Result<()> {
         }
     }
 
-    // Claim CLIPBOARD, then also PRIMARY, so Shift+Insert / middle-click
-    // style pastes find our data regardless of which selection they read.
-    // Each claim keeps serving until someone else takes the selection over.
-    claim(content, wlc::ClipboardType::Regular).context("claiming clipboard ownership")?;
+    // Claim PRIMARY and CLIPBOARD, so Shift+Insert / middle-click style
+    // pastes find our data regardless of which selection they read. Each
+    // claim keeps serving until someone else takes the selection over.
+    // CLIPBOARD goes last: it wakes our own watcher, which reads it back.
     if let Err(e) = claim(content, wlc::ClipboardType::Primary) {
         log::debug!("primary selection claim failed: {e}");
     }
-    Ok(())
+    claim(content, wlc::ClipboardType::Regular).context("claiming clipboard ownership")
 }

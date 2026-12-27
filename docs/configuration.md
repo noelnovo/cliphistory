@@ -64,7 +64,7 @@ cliphistory stop && cliphistory serve     # or: systemctl --user restart cliphis
 |-----------------|--------|---------|-------------|
 | `log_level`     | string | `"info"` | Daemon log verbosity: `trace`, `debug`, `info`, `warn` or `error`. |
 | `auto_paste`    | bool   | `true`  | Replay the paste chord (**Shift+Insert**) into the focused window right after a selection is written back, via the discovered paster module (`paster-uinput`, which covers every session type) or an external tool. |
-| `paste_delay_ms`| integer| `150`   | Grace period between clipboard ownership and the injected paste keystroke. |
+| `paste_delay_ms`| integer| `150`   | Longest wait for the clipboard to be ready. The paste goes out as soon as the clipboard module confirms that it owns the selection. |
 | `paste_command` | string | *(unset)* | Expert override: run this shell command instead of the paster module. |
 
 The `RUST_LOG` environment variable always wins over this key, e.g.

@@ -209,6 +209,7 @@ mod tests {
             clipboard_id: std::sync::Arc::new(RwLock::new(String::new())),
             paster_tx: std::sync::Arc::new(RwLock::new(None)),
             paster_id: std::sync::Arc::new(RwLock::new(String::new())),
+            on_claimed: Default::default(),
             frontend_id: std::sync::Arc::new(RwLock::new(String::new())),
             history_watchers: Default::default(),
             started_at: 0,

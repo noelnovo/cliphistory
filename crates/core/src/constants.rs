@@ -57,9 +57,13 @@ pub const DEFAULT_MAX_CACHE_BYTES: i64 = 32 * 1024 * 1024; // 32 MiB
 // Auto-paste (runs after a selection is written back to the clipboard)
 // ---------------------------------------------------------------------------
 
-/// Grace period so the clipboard module owns the selection before the
-/// target application reads it (config `general.paste_delay_ms`).
+/// Longest wait for the clipboard module to confirm that it owns the
+/// selection (config `general.paste_delay_ms`). The paste goes out as soon as
+/// it confirms; modules that never confirm get the whole wait.
 pub const PASTE_DELAY_MS: u64 = 150;
+/// Time for the window manager to give the focus back to the target window
+/// after the picker closes.
+pub const PASTE_FOCUS_MS: u64 = 25;
 
 // ---------------------------------------------------------------------------
 // Paster module discovery priorities (first match wins; config can override)

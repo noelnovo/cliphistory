@@ -28,7 +28,7 @@ impl Config {
 # trace | debug | info | warn | error  (env RUST_LOG overrides)
 log_level = "info"
 auto_paste = true               # replay the paste chord into the focused window after selecting
-paste_delay_ms = 150
+paste_delay_ms = 150            # longest wait for the clipboard to be ready; it pastes sooner when it can
 # paste_command = ""            # expert override: shell command instead of paster module
 
 [storage]

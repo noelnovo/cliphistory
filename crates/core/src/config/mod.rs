@@ -27,7 +27,7 @@ pub struct GeneralConfig {
     /// is written back. Uses the discovered paster module (native, no
     /// external tools). Disable to make cliphistory copy-only.
     pub auto_paste: bool,
-    /// Milliseconds between clipboard ownership and paste injection.
+    /// Longest wait, in milliseconds, for the clipboard to be ready to paste.
     pub paste_delay_ms: u64,
     /// Expert override: run this shell command instead of the paster module
     /// when set (e.g. a custom wtype invocation).

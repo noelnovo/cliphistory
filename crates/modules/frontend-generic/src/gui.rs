@@ -192,7 +192,7 @@ mod tests {
 
     #[test]
     fn pinned_first_order_groups_pinned_before_unpinned() {
-        use model::{apply_permutation, pinned_first_order};
+        use model::pinned_first_order;
         let rows = model::build_rows(&[
             item(1, "a", false),
             item(2, "b", true),
@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn pinned_first_order_respects_pinned_at() {
-        use model::{apply_permutation, pinned_first_order};
+        use model::pinned_first_order;
         let mut a = item(1, "old", true);
         a.pinned_at = Some(10);
         let mut b = item(2, "new", true);

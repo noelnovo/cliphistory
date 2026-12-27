@@ -151,7 +151,11 @@ impl Keyboard {
         let mut buf = [0u8; 32];
         // SAFETY: buf is writable and matches the encoded length.
         let n = unsafe {
-            libc::ioctl(self.dev.as_raw_fd(), ioctl_req(UI_GET_SYSNAME), buf.as_mut_ptr())
+            libc::ioctl(
+                self.dev.as_raw_fd(),
+                ioctl_req(UI_GET_SYSNAME),
+                buf.as_mut_ptr(),
+            )
         };
         if n < 0 {
             anyhow::bail!("UI_GET_SYSNAME failed");

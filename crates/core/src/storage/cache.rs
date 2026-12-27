@@ -73,15 +73,6 @@ impl ContentCache {
         }
     }
 
-    /// Drop everything (used by tests; bulk invalidation goes through
-    /// [`evict_ids`](Self::evict_ids)).
-    #[cfg(test)]
-    pub(crate) fn clear(&mut self) {
-        self.map.clear();
-        self.order.clear();
-        self.bytes = 0;
-    }
-
     #[cfg(test)]
     pub(crate) fn len(&self) -> usize {
         self.map.len()

@@ -12,9 +12,12 @@ name: Release
 #   5. publishes a GitHub release tagged v<version> with all artifacts so
 #      the cliphistory downloader can fetch modules at runtime.
 
+# Run it by hand on any branch to build everything without publishing.
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -55,6 +58,7 @@ jobs:
       - name: Stage artifacts
         run: |
           mkdir -p out
+          cd "target/${{ matrix.target }}/release"
           cp cliphistory "../../../out/${{ matrix.target }}__cliphistory"
           # Module ids are declared once in release-modules.txt; the core
           # binary is staged separately above.
@@ -68,7 +72,7 @@ jobs:
               exit 1
             fi
           done < "$GITHUB_WORKSPACE/release-modules.txt"
-          ls -la out
+          ls -la "$GITHUB_WORKSPACE/out"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -78,6 +82,7 @@ jobs:
 
   release:
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

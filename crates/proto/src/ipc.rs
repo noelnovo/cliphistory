@@ -171,7 +171,7 @@ mod tests {
         assert!(read_response(&mut empty).is_err());
         let mut junk = "not json\n".as_bytes();
         assert!(read_response(&mut junk).is_err());
-        let mut good = format!(
+        let good = format!(
             "{}\n",
             serde_json::to_string(&IpcResponse::ok("x")).unwrap()
         )

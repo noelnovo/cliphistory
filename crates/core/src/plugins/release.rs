@@ -130,9 +130,10 @@ mod tests {
     use super::*;
 
     fn mm_with_source(url: &str) -> ModuleManager {
-        let mut cfg = crate::config::ModulesConfig::default();
-        cfg.source_url = url.into();
-        ModuleManager::new(cfg)
+        ModuleManager::new(crate::config::ModulesConfig {
+            source_url: url.into(),
+            ..Default::default()
+        })
     }
 
     #[test]

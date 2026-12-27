@@ -138,3 +138,23 @@ export const Reel = ({ lang, music }: Props) => {
     {voice && all.map((p) => <Voice key={p.name} part={p} lang={lang} />)}
   </AbsoluteFill>
 }
+
+/* The cut without a voice. Its grid is 120 beats a minute, so a beat is 15 frames and a bar is 60. Every scene starts on a bar,
+   and OFFSET moves the recording so that its key falls on a beat. The music is added after the render. */
+const BEAT: { name: Scene; long: number; offset: number; at: number[]; say: Record<Lang, [number, string][]> }[] = [
+  { name: "nav", long: 180, offset: 6, at: [0], say: { en: [[0, "500 copies. Which one stops first?"], [90, "I let go of the arrow."], [133, "The clone stops now."]], es: [[0, "500 copias. ¿Cuál para antes?"], [90, "Suelto la flecha."], [133, "El clon para ahora."]] } },
+  { name: "boot", long: 120, offset: 0, at: [0], say: { en: [[0, "Both start at the same time."], [82, "Now the clone is ready too."]], es: [[0, "Los arranco a la vez."], [82, "Ahora sí, el clon."]] } },
+  { name: "picks", long: 180, offset: -1, at: [0], say: { en: [[0, "Paste a 4K screenshot."], [120, "Enter."], [150, "Only one of them pasted it."]], es: [[0, "Pego una captura 4K."], [120, "Enter."], [150, "Solo uno la ha pegado."]] } },
+  { name: "score", long: 120, offset: 0, at: [0], say: { en: [[0, "Same machine, same keys."]], es: [[0, "Mismo equipo, mismas teclas."]] } },
+  { name: "sleep", long: 120, offset: 0, at: [0, 16, 45], say: { en: [[0, "It sleeps until you copy."]], es: [[0, "Duerme hasta que copias."]] } },
+  { name: "end", long: 300, offset: 0, at: [0, 24, 64], say: { en: [[0, "On your desktop too."], [60, "Free and open source."]], es: [[0, "También en tu escritorio."], [60, "Gratis y de código abierto."]] } },
+]
+export const BEAT_LENGTH = BEAT.reduce((n, b) => n + b.long, 0)
+function Bar({ part, lang }: { part: (typeof BEAT)[number]; lang: Lang }) {
+  const f = useCurrentFrame(), View = SCENES[part.name], [from, text] = part.say[lang].filter(([a]) => f >= a).pop()!
+  const zoom = 1 + 0.06 * (1 - ramp(f, 0, 8)) + 0.012 * (1 - ramp(f % 15, 0, 9))
+  return <AbsoluteFill className="reel"><AbsoluteFill style={{ transform: `scale(${zoom})` }}><Sequence from={-part.offset} layout="none"><Shifted view={View} at={part.at} lang={lang} /></Sequence></AbsoluteFill>
+    <div className="sub" style={{ opacity: ramp(f, from, from + 3) }}>{text}</div></AbsoluteFill>
+}
+const Shifted = ({ view, at, lang }: { view: (p: Part) => ReactNode; at: number[]; lang: Lang }) => <>{view({ f: useCurrentFrame(), at, w: WORDS[lang] })}</>
+export const Beat = ({ lang }: { lang: Lang }) => <AbsoluteFill className="reel">{BEAT.map((b, i) => <Sequence key={b.name} from={BEAT.slice(0, i).reduce((n, x) => n + x.long, 0)} durationInFrames={b.long}><Bar part={b} lang={lang} /></Sequence>)}</AbsoluteFill>

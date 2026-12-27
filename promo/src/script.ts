@@ -11,6 +11,17 @@ export const CUTS: Partial<Record<Lang, Record<string, [from: number, to: number
     "text:0": [[45.84, 47]], "text:1": [[47.17, 49.44]], "text:2": [[49.66, 50.12]], "text:3": [[50.57, 51.16], [52.04, 52.48]], "text:4": [[54, 54.46], [55.3, 56.24]],
     "end:0": [[56.57, 58.34]], "end:1": [[58.47, 60.4]], "end:2": [[60.82, 61.55]],
   },
+  // A copy of the same voice, made with OpenVoice: see voice.py
+  en: {
+    "nav:0": [[0.3, 3.32]], "nav:1": [[3.62, 4.53]], "nav:2": [[4.83, 6.39]], "nav:3": [[6.69, 9.77]],
+    "boot:0": [[10.07, 11.95]], "boot:1": [[12.25, 16.0]],
+    "picks:0": [[16.3, 18.1]], "picks:1": [[18.4, 19.97]], "picks:2": [[20.27, 21.74]],
+    "score:0": [[22.04, 24.87]],
+    "why:0": [[25.17, 27.34]], "why:1": [[27.64, 29.63]], "why:2": [[29.93, 33.02]], "why:3": [[33.32, 36.62]],
+    "sleep:0": [[36.92, 38.98]], "sleep:1": [[39.28, 41.73]], "sleep:2": [[42.03, 45.89]],
+    "text:0": [[46.19, 48.18]], "text:1": [[48.48, 51.88]], "text:2": [[52.18, 53.03]], "text:3": [[53.33, 55.19]], "text:4": [[55.49, 57.12]],
+    "end:0": [[57.42, 60.1]], "end:1": [[60.4, 63.52]], "end:2": [[63.82, 64.9]],
+  },
 }
 
 export type Line = { t: string }
@@ -66,7 +77,7 @@ export const SCRIPT = {
       The clone opens late.
       And Enter does nothing.`),
     score: lines(`
-      Same machine, same keys.`),
+      It is the same machine, and the same keys.`),
     why: lines(`
       Inside, the clone is a web page.
       Every key goes through the whole list.
@@ -79,12 +90,12 @@ export const SCRIPT = {
     text: lines(`
       The database is not answering.
       The tunnel dropped, and I copied that command yesterday.
-      Shortcut…
-      …s, s, h…
-      …Enter. It's in the terminal.`),
+      Shortcut.
+      I type: s, s, h.
+      Enter. It's in the terminal.`),
     end: lines(`
-      It runs on Wayland and X11.
-      On GNOME and KDE too.
+      It works on Wayland, and on X11.
+      And also on GNOME, and on KDE Plasma.
       The code is here.`),
   },
 }

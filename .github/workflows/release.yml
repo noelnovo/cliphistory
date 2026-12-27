@@ -209,6 +209,6 @@ jobs:
         run: |
           gh release create "$TAG" \
             --title "cliphistory ${TAG}" \
-            --notes "Modules are downloaded automatically by the daemon on first start. Manual install: \`cliphistory modules install clipboard-wayland frontend-rofi\`. manifest.json lists every artifact with its sha256 checksum." \
+            --notes "Install: https://github.com/${GITHUB_REPOSITORY}#install. The daemon downloads its modules on the first start. manifest.json lists every file with its sha256." \
             --target "$GITHUB_SHA" \
             dist/*

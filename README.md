@@ -9,7 +9,7 @@ and push any of them back onto the clipboard.
 Website: <https://cliphistory.noelnovo.dev>
 
 ![Filter the history and paste an ssh command into a terminal](.github/media/text.gif)
-![Choose a copied chart and save the original PNG](.github/media/image.gif)
+![Choose a copied chart and paste it into a report](.github/media/image.gif)
 
 ```
 ┌────────────┐   events    ┌──────────────────────────────────────────┐

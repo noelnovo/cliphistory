@@ -9,6 +9,7 @@
 </div>
 <div class="desk" id="desk">
 <div class="term" id="term" aria-live="polite"><p><b>~/orders</b> $ nc -vz localhost 5432</p><p>nc: connect to localhost port 5432 (tcp) failed: Connection refused</p><p class="now"><b>~/orders</b> $ <span id="line"></span><i class="caret"></i></p></div>
+<div class="doc" id="doc" aria-live="polite" hidden><div class="sheet"><p class="title">Incident report: slow orders</p><p>On Tuesday at 14:02 the orders API started to answer slowly. Customers waited up to three seconds to pay.</p><p>The p99 latency during the incident:</p><div id="spot"></div></div></div>
 <div class="pick" id="pick">
 <div class="bar"><label for="q" class="visually-hidden">Filter the history</label><input id="q" type="text" placeholder="filter…" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="rows" aria-autocomplete="list"></div>
 <ul id="rows" role="listbox" aria-label="Clipboard history">
@@ -27,14 +28,14 @@
 </div>
 <button id="open" type="button" hidden><kbd>Super</kbd> <kbd>V</kbd> Open the history again</button>
 </div>
-<p class="hint">Try it: type <kbd>ssh</kbd> and press <kbd>Enter</kbd>, or click a row. This copy runs in your browser and does not read your clipboard.</p>
+<p class="hint">Try it: type <kbd>ssh</kbd> and press <kbd>Enter</kbd>, or click the chart to put it in a document. This copy runs in your browser and does not read your clipboard.</p>
 </section>
 
 <section class="real">
 <h2>The real window, recorded on Sway</h2>
 <div class="pair">
 <figure><video src="{{ "text.mp4" | relURL }}" width="1600" height="1000" autoplay loop muted playsinline controls loading="lazy" preload="metadata" aria-label="The filter finds an ssh command and Enter pastes it into the terminal"></video><figcaption>Text: filter, Enter, and the command is in the terminal.</figcaption></figure>
-<figure><video src="{{ "image.mp4" | relURL }}" width="1600" height="1000" autoplay loop muted playsinline controls loading="lazy" preload="metadata" aria-label="A chart is chosen from the list and saved from the clipboard as a PNG file"></video><figcaption>Images: the original PNG goes back to the clipboard, not a reduced copy.</figcaption></figure>
+<figure><video src="{{ "image.mp4" | relURL }}" width="1600" height="1000" autoplay loop muted playsinline controls loading="lazy" preload="metadata" aria-label="A chart is chosen from the list and Enter pastes it into a report in LibreOffice Writer"></video><figcaption>Images: choose the chart, Enter, and it is in the report. The original PNG is pasted, not a reduced copy.</figcaption></figure>
 </div>
 </section>
 

@@ -1,6 +1,6 @@
 // A small copy of the picker: filter, arrow keys, Enter and click.
 const $ = (id) => document.getElementById(id)
-const q = $("q"), pick = $("pick"), open = $("open"), line = $("line"), term = $("term")
+const q = $("q"), pick = $("pick"), open = $("open"), line = $("line"), term = $("term"), doc = $("doc"), spot = $("spot")
 const rows = [...$("rows").children], none = pick.querySelector(".none")
 let at = 0
 const shown = () => rows.filter((r) => !r.hidden)
@@ -15,13 +15,16 @@ function select(i) {
     else if (top + list[at].offsetHeight > ul.scrollTop + ul.clientHeight) ul.scrollTop = top + list[at].offsetHeight - ul.clientHeight
   } else q.removeAttribute("aria-activedescendant")
 }
+function show(document) { doc.hidden = !document; term.hidden = !!document }
 function close(row) {
   pick.hidden = true
   open.hidden = false
   if (row) {
     const img = row.querySelector("img")
-    line.replaceChildren(img ? "wl-paste > spike.png" : row.querySelector(".t").textContent)
-    if (img) { const copy = img.cloneNode(); copy.alt = "The pasted chart"; line.append(copy) }
+    // Text goes to the terminal and an image to the document.
+    show(img)
+    if (img) { const copy = img.cloneNode(); copy.alt = "The pasted chart"; spot.replaceChildren(copy) }
+    else line.textContent = row.querySelector(".t").textContent
   }
 }
 q.addEventListener("input", () => {
@@ -44,6 +47,7 @@ open.addEventListener("click", () => {
   pick.hidden = false
   open.hidden = true
   line.replaceChildren()
+  spot.replaceChildren()
   q.value = ""
   q.dispatchEvent(new Event("input"))
   q.focus({ preventScroll: true })

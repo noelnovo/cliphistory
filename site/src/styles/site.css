@@ -4,12 +4,12 @@
   --font-sans:"IBM Plex Sans Variable",system-ui,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,monospace;
   --font-pixel:"Departure Mono",ui-monospace,monospace;
-  /* Gruvbox, and the blue of the selected row in the app. */
-  --color-wall:#3c3836;--color-night:#1d2021;--color-line:#665c54;--color-focus:#fabd2f;--color-row:#4068a8;--color-mist:#cbbd9c;--color-paper:#ffffff;--color-ink:#1d2021;
+  /* A night palette, and the blue of the selected row in the app. */
+  --color-wall:#22333b;--color-night:#0e171c;--color-line:#3b5560;--color-focus:#6ee7c8;--color-row:#4068a8;--color-mist:#a7bfc7;--color-paper:#ffffff;--color-ink:#0e171c;
 }
 @layer base{
   html{scroll-behavior:smooth;scroll-padding-top:3rem;background:var(--color-wall)}
-  body{font-family:var(--font-sans);color:#f6ecca;line-height:1.55}
+  body{font-family:var(--font-sans);color:#e8f1f3;line-height:1.55}
   h1,h2{font-family:var(--font-pixel);font-weight:400;line-height:1.12;text-wrap:balance}
   h2{font-size:1.375rem}h3{font-weight:650}
   p{text-wrap:pretty}
@@ -18,21 +18,21 @@
   code,pre,kbd{font-family:var(--font-mono)}
   :focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
 }
-/* The windows of a tiling desktop: square, close together, and the one in use has the amber border. */
+/* The windows of a tiling desktop: square, close together, and the one in use has the mint border. */
 @layer components{
   .tiles{display:grid;gap:.5rem;padding:.5rem}
   .tile{display:flex;flex-direction:column;min-width:0;border:2px solid var(--color-line);background:var(--color-night)}
   .tile:hover,.tile:focus-within{border-color:var(--color-focus)}
-  .tile>header{display:flex;justify-content:space-between;gap:1rem;padding:.2rem .7rem;background:#32302f;color:var(--color-mist);font:400 .8125rem/1.5 var(--font-mono)}
+  .tile>header{display:flex;justify-content:space-between;gap:1rem;padding:.2rem .7rem;background:#1a272e;color:var(--color-mist);font:400 .8125rem/1.5 var(--font-mono)}
   .tile:hover>header,.tile:focus-within>header{background:var(--color-focus);color:var(--color-ink)}
   .tile>.in{padding:clamp(1rem,2.2vw,1.75rem);flex:1;min-width:0}
   .tile.paper{background:var(--color-paper);color:var(--color-ink)}
   /* A still of Magic UI's Dither, pattern sunset. */
-  .sun{height:300px;background:url(/sunrise.png) 50% 0/1200px 300px no-repeat;image-rendering:pixelated}
+  .sun{height:300px;background:url(/moon.png) 50% 0/1200px 300px no-repeat;image-rendering:pixelated}
   .key{display:inline-block;border:1px solid currentColor;border-bottom-width:3px;padding:0 .4em;font-size:.88em;line-height:1.45}
   .btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--color-focus);color:var(--color-ink);padding:.6rem 1.1rem;font-weight:600;text-decoration:none;cursor:pointer}
-  .btn:hover{background:#ffd97a}.btn:disabled{opacity:.55;cursor:default}
-  .cmd{position:relative;background:#121414;border:1px solid var(--color-line)}
+  .btn:hover{background:#a5f3df}.btn:disabled{opacity:.55;cursor:default}
+  .cmd{position:relative;background:#0a1115;border:1px solid var(--color-line)}
   .cmd pre{overflow-x:auto;padding:.8rem 1rem;font-size:.875rem;line-height:1.6}
   .cmd button{display:block;width:100%;text-align:left;border-top:1px solid var(--color-line);padding:.45rem 1rem;font-size:.875rem;color:var(--color-mist);cursor:pointer}
   .cmd button:hover{color:var(--color-ink);background:var(--color-focus)}

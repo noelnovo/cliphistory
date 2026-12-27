@@ -123,7 +123,8 @@ Ranking rules, in order:
    tools.
 3. Static priority order per kind:
    clipboard modules — `clipboard-wayland` > `clipboard-x11` (session-filtered: a Wayland
-   session never considers `clipboard-x11`); frontends —
+   session uses `clipboard-wayland`, and X11 and GNOME on Wayland use
+   `clipboard-x11`); frontends —
    `frontend-generic`.
 
 ---

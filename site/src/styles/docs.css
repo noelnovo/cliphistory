@@ -1,6 +1,6 @@
 :root{--sl-font:"IBM Plex Sans Variable";--sl-font-mono:"IBM Plex Mono"}
-:root[data-theme=dark]{--sl-color-accent-low:#3d2a10;--sl-color-accent:#b06a12;--sl-color-accent-high:#ffc988;--sl-color-black:#1d2021;--sl-color-gray-6:#282828;--sl-color-gray-5:#3c3836}
-:root[data-theme=light]{--sl-color-accent-low:#ffe3bf;--sl-color-accent:#8a4f05;--sl-color-accent-high:#4d2c03;--sl-color-black:#fff}
+:root[data-theme=dark]{--sl-color-accent-low:#0f3a33;--sl-color-accent:#1a8f78;--sl-color-accent-high:#9af0da;--sl-color-black:#0e171c;--sl-color-gray-6:#17232a;--sl-color-gray-5:#22333b}
+:root[data-theme=light]{--sl-color-accent-low:#c9f2e8;--sl-color-accent:#0b6b5c;--sl-color-accent-high:#063b33;--sl-color-black:#fff}
 h1,.site-title{font-family:"Departure Mono",monospace;font-weight:400}
 /* Wide tables wrap on a phone, so nothing has to scroll sideways. */
 .sl-markdown-content :is(td,th,td code){overflow-wrap:anywhere;min-width:4.5rem}

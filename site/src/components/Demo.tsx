@@ -67,7 +67,7 @@ export default function Demo() {
     <p className="sr-only" aria-live="polite">{last}</p>
     {open ? <Command label="Clipboard history" value={picked} onValueChange={setPicked} filter={(_, search, keys) => (keys?.[0] ?? "").toLowerCase().includes(search.trim().toLowerCase()) ? 1 : 0}
       onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); close() } }}
-      className="absolute inset-x-3 top-[5.75rem] mx-auto max-w-[34rem] border-2 border-[#ffaa46] bg-[#1b1b1b] p-2.5 text-white shadow-[0_24px_60px_#000a]">
+      className="absolute inset-x-3 top-[5.75rem] mx-auto max-w-[34rem] border-2 border-[#6ee7c8] bg-[#1b1b1b] p-2.5 text-white shadow-[0_24px_60px_#000a]">
       <Command.Input ref={input} value={query} onValueChange={setQuery} placeholder="filter…" className="mb-1.5 w-full bg-[#0a0a0a] px-2.5 py-1.5 outline-none placeholder:text-[#9a9a9a] focus-visible:ring-2 focus-visible:ring-[#c8d6ee]" />
       <Command.List className="max-h-[22rem] overflow-y-auto [scrollbar-color:#666_transparent] [scrollbar-width:thin]">
         <Command.Empty className="p-2.5 text-[#ccc]">Nothing in the history matches.</Command.Empty>

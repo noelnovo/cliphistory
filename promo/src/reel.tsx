@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 import { AbsoluteFill, Audio, Easing, Freeze, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame } from "remotion"
 import "./reel.css"
-import { LENGTH, PLAN, VOICE, WIN, type Scene } from "./script"
+import { LENGTH, PLAN, VOICE, type Scene } from "./script"
 
 const wait = delayRender("fonts")
 Promise.all([["IBM Plex Sans", "ibm-plex-sans-latin-wght-normal", "100 700"], ["IBM Plex Mono", "ibm-plex-mono-latin-400-normal", "400"], ["Departure Mono", "departure-mono-latin-400-normal", "400"]]
@@ -22,7 +22,7 @@ function Keys({ f, at, names, y, small }: { f: number; at: number; names: string
   return <div className={small ? "keys small" : "keys"} style={{ top: y, ...(small ? { opacity: ramp(f, at - 8, at - 3) * (1 - ramp(f, at + 24, at + 32)) } : {}) }}>{names.map((k, i) => { const d = press(f, at + i * 3); return <kbd key={k} style={{ transform: `translateY(${d * 12}px)`, boxShadow: `0 ${16 - d * 12}px 0 #9aa8bf` }}>{k}</kbd> })}</div>
 }
 
-const TEXTS = ["panicked at src/pool.rs:88: called `Option::unwrap()` on a `None` value", "kubectl -n prod rollout undo deploy/api", "ssh -N -L 5432:db.internal:5432 bastion.example.com"]
+const TEXTS = ["ssh -N -L 5432:db.internal:5432 bastion.example.com", "kubectl -n prod rollout undo deploy/api", "panicked at src/pool.rs:88: called `Option::unwrap()` on a `None` value"]
 const Icon = ({ d, size = 40 }: { d: string; size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 const TABS = ["M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", "M9 10h.01M15 10h.01M8 14.5c2 2.5 6 2.5 8 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", "M4 6h16v12H4zM9 10H7v4h2v-2M12 10v4M15 14v-4h2.5M15 12h2", "M7 9h.01M7 15h.01M12 15h4M17 7c2 3 2 7 0 10", "M6 19h4v-2c-6-3-5-11 2-11s8 8 2 11v2h4", "M9 5H6v15h12V5h-3M9 3.5h6v3H9z"]
 const Card = ({ children }: { children: ReactNode }) => <div className="card">{children}<i style={{ top: 4 }}><Icon d="M6 12h.01M12 12h.01M18 12h.01" size={34} /></i><i style={{ bottom: 6 }}><Icon d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" size={34} /></i></div>
@@ -32,71 +32,47 @@ const WinPanel = () => <div className="panel"><div className="grip" /><div class
 /* The picker of cliphistory, drawn. 700 px wide. */
 const OurPanel = () => <div className="picker"><div className="filter">filter…</div>{[TEXTS[0], null, TEXTS[1], TEXTS[2]].map((t, i) => <div key={i} className={i ? "" : "on"}><i>[00{i + 1}]</i>{t ?? <Img src={staticFile("chart.png")} />}</div>)}</div>
 
-/* 1. The wait. The user's own recording can replace the drawing. */
-const Win = ({ f, at }: Part) => {
-  const push = 1 + 0.05 * ramp(f, 20, at[2] + 60, soft), show = at[2] + 16, turn = f * 11
-  return <AbsoluteFill className="desk">{WIN ? <OffthreadVideo src={staticFile("win.mp4")} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "50% 60%" }}>
-    <div className="pad"><div className="padbar"><span>notas.txt: Bloc de notas</span><span>─&ensp;□&ensp;✕</span></div><p>El comando para el túnel era<br /><u style={{ opacity: Math.floor(f / 16) % 2 }} /></p></div>
-    <div className="at" style={{ left: 190, top: 525, ...(f < show ? { opacity: 0 } : rise(f, show, 60)) }}><WinPanel /></div>
-    {f > 30 && f < show && <div className="busy" style={{ transform: `rotate(${turn}deg)` }} />}
-    <div className="tasks"><span className="logo">{[0, 1, 2, 3].map((i) => <i key={i} />)}</span><i style={{ borderRadius: 30, border: "6px solid #555" }} /><i style={{ background: "#e8b43c" }} /><i style={{ background: "#4a86cf" }} /></div></AbsoluteFill>}
-    <Keys f={f} at={20} names={["Win", "V"]} y={150} /><div className="subpad" />
-    <Sound at={18} file="key" /><Sound at={22} file="key" /><Sound at={show} file="tap" volume={0.3} />
-    <div className="note" style={{ top: 1660, color: "#33455f" }}>Recreación de Windows 11. La espera no está medida.</div>
-  </AbsoluteFill>
-}
-
-/* 2. What Win+V brings with it. Each layer goes under the last one, and the camera goes down. */
-const Stack = ({ f, at }: Part) => {
-  const down = ramp(f, at[4] - 8, at[4] + 22, soft) * 170
-  return <AbsoluteFill className="pale"><div style={{ transform: `translateY(${-down}px)`, height: "100%" }}>
-    <div className="keys" style={{ top: 260, ...rise(f, 0) }}><kbd>Win</kbd><kbd>V</kbd></div>
-    <div className="box" style={{ left: 70, right: 70, top: 500, ...rise(f, at[1] + 24) }}><b>TextInputHost.exe</b><div className="chips">{["portapapeles", "emojis", "teclado táctil"].map((c, i) => <span key={c} style={{ opacity: ramp(f, at[2] + i * 9 - 10, at[2] + i * 9) }}>{c}</span>)}</div></div>
-    <div className="box" style={{ left: 70, right: 70, top: 750, ...rise(f, at[3] + 8) }}><b>XAML</b>La capa de interfaz de Windows</div>
-    <div className="box old" style={{ left: 70, right: 70, top: 950, ...rise(f, at[4] + 22), ...(f > at[6] - 2 ? { opacity: 1, transform: `scale(${1 + 0.055 * pop(f, at[6])})` } : {}) }}><b>edgehtml.dll</b><span style={{ opacity: ramp(f, at[5], at[5] + 10) }}>Motor de Edge Legacy, retirado en 2021</span></div>
-    <div className="term" style={{ left: 70, right: 70, top: 1200, ...rise(f, at[7]) }}><i>C:\&gt;</i> <Typed f={f} at={at[7] + 22} text={"tasklist /m edgehtml.dll"} speed={0.7} /></div>
-    <div className="note" style={{ top: 1340, opacity: ramp(f, at[4] + 30, at[4] + 42) }}>Fuentes: traza de Windows 11 25H2 y registro de fallos de 21H2,<br />publicados por usuarios en los foros de Microsoft</div>
-  </div>{[at[1] + 24, at[3] + 8, at[4] + 22].map((a) => <Sound key={a} at={a} file="tap" volume={0.35} />)}{[0, 6, 12, 18, 24].map((n) => <Sound key={n} at={at[7] + 22 + n} file="key" volume={0.25} />)}</AbsoluteFill>
-}
-
-/* 3. The other options on Linux, with the commands from cliphist's own README. */
-const Linux = ({ f, at }: Part) => <AbsoluteFill>
-  <div className="head" style={{ top: 250, ...rise(f, 0) }}>En Linux hay opciones</div>
-  <div className="term" style={{ left: 70, right: 70, top: 460, height: 440, ...rise(f, at[1] - 6), filter: `brightness(${1 - 0.45 * ramp(f, at[2] - 4, at[2] + 10)})` }}><i>$</i> <Typed f={f} at={at[1]} text="wl-paste --watch cliphist store" />{"\n"}<i>$</i> <Typed f={f} at={at[1] + 32} text={"cliphist list \\\n  | wofi -S dmenu \\\n  | cliphist decode \\\n  | wl-copy"} speed={1.3} /></div>
-  <div className="box dark" style={{ left: 70, right: 70, top: 950, ...rise(f, at[2]), filter: `brightness(${1 - 0.45 * ramp(f, at[3] - 4, at[3] + 10)})` }}><b>CopyQ</b>Pestañas, scripts, editor. Usa Qt.</div>
-  <div className="box amber" style={{ left: 70, right: 70, top: 1170, background: "#fabd2f", ...rise(f, at[3] + 6) }}><b>Una lista, y ya</b>Wayland y X11, con ventana propia</div>
-  <Sound at={at[1]} file="key" volume={0.25} /><Sound at={at[1] + 8} file="key" volume={0.25} /><Sound at={at[1] + 34} file="key" volume={0.25} /><Sound at={at[3] + 6} file="tap" />
-</AbsoluteFill>
-
-/* 4. The daemon sleeps until the compositor tells it that something was copied. */
-const Sleep = ({ f, at }: Part) => {
-  const go = at[3] + 26, save = at[4] + 8, awake = f >= go + 16 && f < save + 40
-  const down = (from: number) => ramp(f, from, from + 18, soft)
-  const dot = (from: number, y: number, h: number) => f > from && f < from + 18 && <div className="at" style={{ left: 523, top: y + down(from) * h, width: 34, height: 34, borderRadius: 17, background: "#fabd2f" }} />
+/* 1. The same copy and the same shortcut on both. The waits are chosen, not measured. */
+const Race = ({ f, at }: Part) => {
+  const copy = at[0] + 26, open = at[1] + 24, ours = open + 4, theirs = at[3] + 44
+  const side = (x: number, name: string, desk: ReactNode, keys: string[], panel: ReactNode, show: number) => <div className="at side" style={{ left: x }}>{desk}
+    <b>{name}</b><div className="line"><span style={{ backgroundSize: `${ramp(f, copy - 18, copy - 4, Easing.linear) * 100}% 100%`, color: f > copy - 10 ? "#fff" : "#17202b" }}>{TEXTS[0]}</span></div>
+    {f < open - 10 ? <Keys f={f} at={copy} names={["Ctrl", "C"]} y={330} small /> : <Keys f={f} at={open} names={keys} y={330} small />}
+    {f > open + 6 && f < show && <div className="busy" style={{ transform: `rotate(${f * 11}deg)` }} />}
+    <div className="at mini" style={{ left: 15, top: 470, ...(f < show ? { opacity: 0 } : rise(f, show, 24)) }}>{panel}</div></div>
   return <AbsoluteFill>
-    <div className="box dark" style={{ left: 190, right: 190, top: 240, textAlign: "center", ...rise(f, at[2] - 4) }}><b>Compositor</b>{f > go - 14 ? "has copiado algo" : "Wayland o X11"}</div>
-    {[[418, 152, at[2] + 4], [832, 152, at[4] - 6]].map(([y, h, a]) => <div key={y} className="at" style={{ left: 537, top: y, width: 6, height: h * ramp(f, a, a + 12), background: "#665c54" }} />)}
-    <div className={awake ? "box" : "box dark"} style={{ left: 190, right: 190, top: 580, height: 250, textAlign: "center", ...rise(f, 6), ...(awake ? { background: "#fabd2f" } : {}) }}><b style={{ fontSize: 60, marginTop: 14 }}>cliphistory</b>{awake ? "despierto" : <>durmiendo{["", ".", "..", "..."][Math.floor(f / 14) % 4]}</>}</div>
-    {dot(go, 410, 150)}{dot(save, 830, 140)}
-    <div className="box blue" style={{ left: 190, right: 190, top: 990, textAlign: "center", ...rise(f, at[4] - 8) }}><b>SQLite</b>{f > save + 18 ? "guardado en 5 ms" : "historial"}</div>
-    <div className="num" style={{ left: 90, top: 1235, fontSize: 121, color: "#fabd2f", ...rise(f, at[5]) }}>8 MB</div><div className="num" style={{ left: 570, top: 1235, fontSize: 121, color: "#fabd2f", ...rise(f, at[5] + 34) }}>0 CPU</div>
-    <div className="note" style={{ top: 1378, color: "#cbbd9c", opacity: ramp(f, at[5] + 10, at[5] + 20) }}>Con 500 entradas. CPU medida durante 60 s en reposo.</div>
-    <Sound at={go - 14} file="key" /><Sound at={go + 14} file="tap" /><Sound at={save + 16} file="tap" volume={0.3} />
+    {side(40, "Windows 11", <AbsoluteFill className="desk" />, ["Win", "V"], <WinPanel />, theirs)}
+    {side(555, "cliphistory", <AbsoluteFill style={{ background: "#22333b" }}><div className="sun" style={{ bottom: 0, backgroundImage: `url(${staticFile("moon.png")})` }} /></AbsoluteFill>, ["Super", "V"], <OurPanel />, ours)}
+    <div className="note" style={{ top: 1375 }}>Simulación. Los tiempos no están medidos.</div>
+    <Sound at={copy - 2} file="key" /><Sound at={open - 2} file="key" /><Sound at={open + 2} file="key" /><Sound at={ours} file="done" volume={0.3} /><Sound at={theirs} file="tap" volume={0.3} />
   </AbsoluteFill>
 }
 
-/* 5. Both paths from the shortcut to the list, side by side. */
-const Fast = ({ f, at }: Part) => {
-  const n = Math.round(88 * ramp(f, at[4], at[4] + 22, Easing.linear)), up = ramp(f, at[4] - 10, at[4] + 8, soft)
-  const col = (x: number, y: number, name: string, cls: string, a: number, h = 130) => <div className={`box ${cls}`} style={{ left: x, width: 455, top: y, height: h, padding: "0 20px", display: "grid", placeContent: "center", textAlign: "center", ...rise(f, a, 40) }}><b style={{ fontSize: 42 }}>{name}</b></div>
-  return <AbsoluteFill className="pale">
-    <div className="at" style={{ left: 70, top: 250, width: 455, textAlign: "center", fontWeight: 700, fontSize: 48 }}>Win + V</div><div className="at" style={{ left: 555, top: 250, width: 455, textAlign: "center", fontWeight: 700, fontSize: 48 }}>cliphistory</div>
-    {col(70, 340, "TextInputHost", "", 4)}{col(70, 490, "XAML", "", 8)}{col(70, 640, "edgehtml.dll", "old", 12)}<div className="at mini" style={{ left: 70, top: 790, height: 200, ...rise(f, 16, 40) }}><WinPanel /></div>
-    {col(555, 340, "Rust, 9 MB", "blue", at[1])}{col(555, 490, "OpenGL", "blue", at[2] + 6)}<div className="at mini" style={{ left: 555, top: 640, height: 350, ...rise(f, at[2] + 20, 40) }}><OurPanel /></div>
-    <div className="at" style={{ left: 70, right: 70, top: 1080, textAlign: "center", fontSize: 76, fontWeight: 750, opacity: ramp(f, at[3] - 4, at[3] + 4) * (1 - up), color: "#5a6a84" }}>{["motor web", "Qt", "GTK"].map((x, i) => <span key={x} style={{ margin: "0 26px" }}><span className="strike" style={{ "--s": ramp(f, at[3] + 8 + i * 16, at[3] + 18 + i * 16) } as CSSProperties}>{x}</span></span>)}</div>
-    <div className="num" style={{ left: 0, right: 0, top: 1040, textAlign: "center", fontSize: 260, color: "#4068a8", opacity: up }}>{n} ms</div>
-    <div className="note" style={{ top: 1310, opacity: ramp(f, at[4] + 20, at[4] + 30) }}>Del comando a la ventana. Mediana de 20 aperturas,<br />2 núcleos y OpenGL por software.</div>
-    <Sound at={at[1]} file="tap" /><Sound at={at[2] + 6} file="tap" /><Sound at={at[4] + 22} file="done" volume={0.3} />
+/* 2. What each one loads. */
+const Why = ({ f, at }: Part) => {
+  const col = (x: number, y: number, name: string, small: string, cls: string, a: number) => <div className={`box ${cls}`} style={{ left: x, width: 455, top: y, height: 200, padding: "0 20px", display: "grid", placeContent: "center", textAlign: "center", ...rise(f, a, 40) }}><b style={{ fontSize: 46 }}>{name}</b><span style={{ fontSize: 32 }}>{small}</span></div>
+  const name = (x: number, t: string) => <div className="at" style={{ left: x, top: 330, width: 455, textAlign: "center", fontWeight: 700, fontSize: 50 }}>{t}</div>
+  return <AbsoluteFill>{name(70, "Win + V")}{name(555, "cliphistory")}
+    {col(70, 440, "TextInputHost", "emojis, teclado, historial", "dark", 6)}{col(70, 670, "XAML", "la interfaz", "dark", 16)}{col(70, 900, "edgehtml.dll", "motor web", "old", 28)}
+    {col(555, 440, "Rust", "9 MB", "mint", at[1])}{col(555, 670, "OpenGL", "pinta la lista", "mint", at[2])}
+    <div className="note" style={{ top: 1200, opacity: ramp(f, 40, 52) }}>edgehtml.dll sale en una traza de Windows 11 25H2<br />publicada en el foro de Microsoft</div>
+    {[6, 16, 28, at[1], at[2]].map((a) => <Sound key={a} at={a} file="tap" volume={0.3} />)}</AbsoluteFill>
+}
+
+/* 3. The daemon sleeps until the compositor tells it that something was copied. */
+const Sleep = ({ f, at }: Part) => {
+  const go = at[1] + 14, save = go + 34, awake = f >= go + 16 && f < save + 40
+  const down = (from: number) => ramp(f, from, from + 18, soft)
+  const dot = (from: number, y: number, h: number) => f > from && f < from + 18 && <div className="at" style={{ left: 523, top: y + down(from) * h, width: 34, height: 34, borderRadius: 17, background: "#6ee7c8" }} />
+  return <AbsoluteFill>
+    <div className="box dark" style={{ left: 190, right: 190, top: 240, textAlign: "center" }}><b>Compositor</b>{f > go - 14 ? "has copiado algo" : "Wayland o X11"}</div>
+    {[[418, 162], [830, 160]].map(([y, h]) => <div key={y} className="at" style={{ left: 537, top: y, width: 6, height: h, background: "#3b5560" }} />)}
+    <div className={awake ? "box mint" : "box dark"} style={{ left: 190, right: 190, top: 580, height: 250, textAlign: "center" }}><b style={{ fontSize: 60, marginTop: 14 }}>cliphistory</b>{awake ? "despierto" : <>durmiendo{["", ".", "..", "..."][Math.floor(f / 14) % 4]}</>}</div>
+    {dot(go, 410, 150)}{dot(save, 830, 140)}
+    <div className="box dark" style={{ left: 190, right: 190, top: 990, textAlign: "center" }}><b>SQLite</b>{f > save + 18 ? "guardado en 5 ms" : "historial"}</div>
+    <div className="num" style={{ left: 90, top: 1235, fontSize: 121, color: "#6ee7c8", ...rise(f, at[2]) }}>8 MB</div><div className="num" style={{ left: 570, top: 1235, fontSize: 121, color: "#6ee7c8", ...rise(f, at[2] + 34) }}>0 CPU</div>
+    <div className="note" style={{ top: 1378, opacity: ramp(f, at[2] + 10, at[2] + 20) }}>Con 500 entradas. CPU medida durante 60 s en reposo.</div>
+    <Sound at={go - 14} file="key" /><Sound at={go + 14} file="tap" /><Sound at={save + 16} file="tap" volume={0.3} />
   </AbsoluteFill>
 }
 
@@ -120,23 +96,22 @@ const Picture = ({ f, at }: Part) => {
     {[open, open + 3, move + 2, enter].map((a) => <Sound key={a} at={a - 2} file="key" />)}<Sound at={enter + 32} file="done" volume={0.3} /></>
 }
 
-/* 8. Where it works, and then the real page. */
+/* 6. Where it works, and then the real page. */
 const End = ({ f, at }: Part) => {
   const url = "cliphistory.noelnovo.dev", go = at[2] - 4, open = ramp(f, go + 34, go + 58), typed = Math.floor(ramp(f, go + 4, go + 32, Easing.linear) * url.length)
   return <AbsoluteFill>
-    <div style={{ opacity: 1 - ramp(f, go - 8, go) }}><div className="sun" style={{ backgroundImage: `url(${staticFile("sunrise.png")})` }} /><div className="head" style={{ top: 330, ...rise(f, 0) }}>Dónde funciona</div>
-      {[["Sway y similares", "sí", 6], ["X11", "sí", 40], ["GNOME en Wayland", "aún no", at[1] + 4]].map(([a, b, n], i) => <div key={a} className="row" style={{ top: 560 + i * 130, ...rise(f, n as number, 40) }}><span>{a}</span><span>{b}</span></div>)}</div>
+    <div style={{ opacity: 1 - ramp(f, go - 8, go) }}><div className="sun" style={{ backgroundImage: `url(${staticFile("moon.png")})` }} /><div className="head" style={{ top: 330, ...rise(f, 0) }}>Dónde funciona</div>
+      {[["Sway, Hyprland", "sí", 6], ["X11", "sí", 24], ["GNOME", "sí", at[1] + 2], ["KDE Plasma 6", "sí", at[1] + 20]].map(([a, b, n], i) => <div key={a} className="row" style={{ top: 500 + i * 130, ...rise(f, n as number, 40) }}><span>{a}</span><span>{b}</span></div>)}</div>
     {f >= go && <><div className="address" style={rise(f, go)}>{url.slice(0, typed)}<i style={{ opacity: f < go + 40 ? 1 : 0 }} /></div>
       <div className="page" style={{ transform: `translateY(${(1 - open) * 1500}px)` }}><Img src={staticFile("site.jpg")} style={{ transform: `translateY(${-ramp(f, go + 80, go + 210, soft) * 1240}px)` }} /></div></>}
     {[0, 6, 12, 18, 24].map((n) => <Sound key={n} at={go + 5 + n} file="key" volume={0.3} />)}<Sound at={go + 32} file="swoosh" volume={0.3} />
   </AbsoluteFill>
 }
 
-const SCENES: Record<Scene, (p: Part) => ReactNode> = { win: Win, stack: Stack, linux: Linux, sleep: Sleep, fast: Fast, text: Text, image: Picture, end: End }
+const SCENES: Record<Scene, (p: Part) => ReactNode> = { race: Race, why: Why, sleep: Sleep, text: Text, image: Picture, end: End }
 function Play({ plan }: { plan: (typeof PLAN)[number] }) {
   const f = useCurrentFrame(), View = SCENES[plan.name], i = plan.at.filter((a) => f >= a).length - 1
-  const dark = !["win", "stack", "fast"].includes(plan.name)
-  return <AbsoluteFill className="reel">{View({ f, at: plan.at })}<div className="sub" style={{ color: dark ? "#fff" : "#17202b", opacity: ramp(f, plan.at[i], plan.at[i] + 4) }}>{plan.lines[i].t}</div></AbsoluteFill>
+  return <AbsoluteFill className="reel">{View({ f, at: plan.at })}<div className="sub" style={{ opacity: ramp(f, plan.at[i], plan.at[i] + 4) }}>{plan.lines[i].t}</div></AbsoluteFill>
 }
 export const Reel = () => <AbsoluteFill className="reel">
   {PLAN.map((p, i) => <Sequence key={p.name} from={p.from} durationInFrames={(PLAN[i + 1]?.from ?? LENGTH) - p.from}><Play plan={p} /></Sequence>)}

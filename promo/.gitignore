@@ -1,7 +1,3 @@
 node_modules/
 out/
 public/audio/
-# Recordings that are added by hand, see src/script.ts
-public/voice.*
-public/win.mp4
-public/voice-*

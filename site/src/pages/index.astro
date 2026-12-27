@@ -1,20 +1,22 @@
 ---
 import Copy from "@/components/Copy.astro"
 import Demo from "@/components/Demo"
-import Flow from "@/components/Flow"
-import Number from "@/components/Number"
+import Inside from "@/components/Inside"
 import Race from "@/components/Race"
 import Tile from "@/components/Tile.astro"
 import image from "@/media/image.mp4"
+import imgClone from "@/media/img-clone.mp4"
+import imgOurs from "@/media/img-ours.mp4"
+import navClone from "@/media/nav-clone.mp4"
+import navOurs from "@/media/nav-ours.mp4"
 import text from "@/media/text.mp4"
 import "@/styles/site.css"
 
 const repo = "https://github.com/noelnovo/cliphistory"
 const about = "Clipboard history for Linux that keeps texts and images. A Rust daemon that sleeps until you copy, with its own picker for Wayland and X11."
-const source = "https://techcommunity.microsoft.com/discussions/windows11/textinputhost-exe-hangs-after-winc-or-winv-and-leaves-a-frozen-panel-that-blocks/4521912"
-const crash = "https://learn.microsoft.com/en-us/answers/questions/3841613/windows-11-search-store-and-feedback-is-not-workin?page=2"
-const spaces = [["demo", "try"], ["windows", "win+v"], ["real", "watch"], ["inside", "inside"], ["install", "install"]]
-const costs: [number, string, string][] = [[8, "MB", "of memory, daemon and Wayland module"], [0, "ticks", "of CPU in 60 idle seconds"], [5, "ms", "from the copy to the database"], [88, "ms", "from the command to the open window"]]
+const clone = "https://github.com/gustavosett/Windows-11-Clipboard-History-For-Linux"
+const names: [string, string] = ["Windows 11 Clipboard History For Linux", "cliphistory"]
+const spaces = [["demo", "try"], ["compare", "compare"], ["real", "watch"], ["inside", "inside"], ["install", "install"]]
 const works: [string, string][] = [["GNOME", "On Wayland it needs xclip."], ["KDE Plasma 6", ""], ["Sway, Hyprland and similar", ""], ["Any X11 session", "Needs xclip."]]
 ---
 <!doctype html>
@@ -22,7 +24,7 @@ const works: [string, string][] = [["GNOME", "On Wayland it needs xclip."], ["KD
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>cliphistory: clipboard history for Linux</title>
-<meta name="description" content={about}><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="canonical" href="https://cliphistory.noelnovo.dev/">
+<meta name="description" content={about}><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="canonical" href="https://cliphistory.noelnovo.dev/">
 <meta property="og:title" content="cliphistory"><meta property="og:description" content={about}><meta property="og:image" content="https://cliphistory.noelnovo.dev/og.jpg"><meta property="og:url" content="https://cliphistory.noelnovo.dev/"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0e171c">
 </head>
 <body>
@@ -44,9 +46,13 @@ const works: [string, string][] = [["GNOME", "On Wayland it needs xclip."], ["KD
 </div>
 </section>
 
-<section id="windows" tabindex="-1" class="tiles outline-none">
-<Tile title="copy, then open the history"><h2 class="mb-5 text-[clamp(1.75rem,3vw,2.5rem)]">Same copy, same shortcut</h2><Race client:visible />
-<p class="mt-4 text-sm text-mist">Simulation, not a measurement. The engine appears in <a href={source}>a Windows 11 stack trace</a> and <a href={crash}>a crash log</a>. Check yours with <code>tasklist /m edgehtml.dll</code>.</p></Tile>
+<section id="compare" tabindex="-1" class="tiles outline-none xl:grid-cols-[5fr_7fr]">
+<Tile title="500 entries"><h2 class="mb-5 text-[clamp(1.75rem,3vw,2.5rem)]">Hold the arrow down</h2>
+<Race client:visible films={[navClone, navOurs]} width={560} height={520} cues={[[0.5, 3.2, ["↓"]]]} names={names} notes={["Draws about 10 times a second, and keeps moving after you let go.", "Draws about 57 times a second, and stops with the key."]} /></Tile>
+<Tile title="two 4K screenshots"><h2 class="mb-5 text-[clamp(1.75rem,3vw,2.5rem)]">Paste one image, then another</h2>
+<Race client:visible films={[imgClone, imgOurs]} width={1200} height={760} cues={[[0.5, 1.1, ["Super", "V"]], [2.7, 3, ["↓"]], [3.3, 3.9, ["Enter"]], [5.5, 6.1, ["Super", "V"]], [7.7, 8, ["↓"]], [8.3, 8.6, ["↓"]], [8.95, 9.6, ["Enter"]]]} names={names} notes={["The second time it opens late, and Enter did nothing for 20 seconds.", "The second one pastes as fast as the first."]} /></Tile>
+<Tile title="how it was recorded" class="xl:col-span-2"><p class="max-w-[85ch]"><a class="text-white" href={clone}>The clone</a> is a web page inside WebKit. It goes through every row on each key and decodes the image in the clipboard twice a second. cliphistory draws only its own window, and it waits for the clipboard to change.</p>
+<p class="mt-3 max-w-[85ch] text-sm text-mist">Clone 0.7.1 and cliphistory 0.0.13 on X11, with the same history and the same keys, on two CPU cores without a graphics card. The clone keeps 50 entries unless you change it. With 50 it drew about 30 times a second.</p></Tile>
 </section>
 
 <section id="real" tabindex="-1" class="tiles outline-none md:grid-cols-2">
@@ -55,11 +61,9 @@ const works: [string, string][] = [["GNOME", "On Wayland it needs xclip."], ["KD
 <Tile title="recorded on Sway: an image into an .odt document" class="[&>.in]:p-0"><video src={image} width="1600" height="1000" class="block h-auto w-full" autoplay loop muted playsinline controls preload="metadata" loading="lazy" aria-label="A chart is chosen from the list and Enter pastes it into a report in LibreOffice Writer"></video></Tile>
 </section>
 
-<section id="inside" tabindex="-1" class="tiles outline-none lg:grid-cols-12">
-<Tile title="what runs" class="lg:col-span-12"><h2 class="mb-6">It sleeps until you copy</h2><Flow client:visible /></Tile>
-<h2 class="sr-only">What it costs</h2>
-{costs.map(([n, unit, what]) => <Tile title={what} class="lg:col-span-3"><p class="font-pixel text-[4.125rem] leading-none whitespace-nowrap text-focus"><Number client:visible value={n} /><span class="ml-2 text-[1.375rem]">{unit}</span></p></Tile>)}
-<Tile title="how it was measured" class="lg:col-span-12"><p class="text-mist">500 entries, 2 CPU cores, no GPU, median of 20 runs. The open picker takes about 90 MB.</p></Tile>
+<section id="inside" tabindex="-1" class="tiles outline-none">
+<Tile title="ps"><h2 class="mb-5 text-[clamp(1.75rem,3vw,2.5rem)]">Four small programs</h2><Inside client:visible />
+<p class="mt-5 text-mist">Each window is a process, and they talk in lines of JSON. <a class="text-white" href={`${repo}#module-development-guide`}>Write your own</a> to replace any of the small ones.</p></Tile>
 </section>
 
 <section id="install" tabindex="-1" class="tiles outline-none lg:grid-cols-12">

@@ -16,6 +16,7 @@
   a{text-underline-offset:.2em}
   :is(p,footer) a:not(.btn){text-decoration:underline}
   code,pre,kbd{font-family:var(--font-mono)}
+  ::selection{background:var(--color-row);color:#fff}
   :focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
 }
 /* The windows of a tiling desktop: square, close together, and the one in use has the mint border. */

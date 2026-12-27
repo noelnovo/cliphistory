@@ -9,7 +9,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "cliphistory",
-      favicon: "/icon.svg",
+      favicon: "/favicon.svg",
       pagefind: false,
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/noelnovo/cliphistory" }],
       sidebar: [{ label: "Overview", link: "/docs/" }, { label: "Command line", link: "/docs/cli/" }, { label: "Configuration", link: "/docs/configuration/" }],

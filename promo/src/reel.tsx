@@ -3,14 +3,15 @@ import { AbsoluteFill, Audio, Freeze, Img, OffthreadVideo, Sequence, continueRen
 import "./reel.css"
 
 const wait = delayRender("fonts")
-new FontFace("Departure Mono", `url(${staticFile("departure-mono-latin-400-normal.woff2")})`).load().then((f) => { (document.fonts as unknown as Set<FontFace>).add(f); continueRender(wait) })
+Promise.all([["Departure Mono", "departure-mono-latin-400-normal", "400"], ["IBM Plex Sans", "ibm-plex-sans-latin-wght-normal", "100 700"]].map(([name, file, weight]) => new FontFace(name, `url(${staticFile(`${file}.woff2`)})`, { weight }).load()))
+  .then((all) => { all.forEach((f) => (document.fonts as unknown as Set<FontFace>).add(f)); continueRender(wait) })
 
 /* Everything is cut on the beats of a 128 BPM song. The drop is on beat 16. */
 const b = (beat: number) => Math.round(beat * 28.125)
-export const LENGTH = b(64)
+export const LENGTH = b(74)
 const WORDS = {
-  en: { what: "clipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", part: "swap\nany part", language: "in any\nlanguage", free: "free. MIT." },
-  es: { what: "historial\nde copias\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", part: "cambia\nuna parte", language: "en tu\nlenguaje", free: "gratis. MIT." },
+  en: { what: "clipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", part: "swap\nany part", language: "in any\nlanguage", press: "it presses\nthe keys", kernel: "through\nthe kernel", app: "your app", more: "Demo, docs\nand download", free: "Free and open source" },
+  es: { what: "historial\nde copias\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", part: "cambia\nuna parte", language: "en tu\nlenguaje", press: "pulsa\nlas teclas", kernel: "a través\ndel kernel", app: "tu programa", more: "Demo, guía\ny descarga", free: "Gratis y de código abierto" },
 }
 type Lang = keyof typeof WORDS
 
@@ -57,8 +58,21 @@ const Name = () => { const f = useCurrentFrame(), on = Math.min(5, Math.floor(f 
 const Full = ({ children, size, bg, ink }: { children: string; size: number; bg: string; ink: string }) => <AbsoluteFill style={{ background: bg }}><div className="big" style={{ fontSize: size, color: ink, left: 48, top: Y, transform: "translateY(-50%)" }}>{children}</div></AbsoluteFill>
 const SYSTEMS: [string, number, string, string][] = [["Wayland", 224, "#6ee7c8", "#0e171c"], ["X11", 540, "#0e171c", "#6ee7c8"], ["GNOME", 326, "#4169ad", "#fff"], ["KDE", 540, "#0e171c", "#fff"], ["Sway", 400, "#6ee7c8", "#0e171c"], ["Hyprland", 196, "#0e171c", "#6ee7c8"]]
 
-const Page = () => { const f = useCurrentFrame(), stops = [0, 0, 1220, 4320, 6780, 7890], i = Math.min(5, Math.floor(f / 28.125)), t = Math.min(1, (f - b(i)) / 11), ease = 1 - (1 - t) ** 4, from = stops[Math.max(0, i - 1)]
-  return <Img src={staticFile("site.jpg")} style={{ position: "absolute", width: 1080, top: -(from + (stops[i] - from) * ease) }} /> }
+/* Why the paste works everywhere: paster-uinput is a keyboard for the kernel, below the display server. These are its four events. */
+const EVENTS = [["Shift", 1], ["Insert", 1], ["Insert", 0], ["Shift", 0]] as const
+const Events = ({ word }: { word: string }) => { const f = useCurrentFrame(), n = Math.min(3, Math.floor(f / 28.125)), down = (key: string) => EVENTS.slice(0, n + 1).filter(([k]) => k === key).pop()?.[1] === 1
+  return <AbsoluteFill style={{ background: "#0e171c" }}><div className="keys">{["Shift", "Insert"].map((k) => <div key={k} className={down(k) ? "key down" : "key"}>{k}</div>)}</div>
+    <div className="events"><i>/dev/uinput</i>{EVENTS.slice(0, n + 1).map(([k, v], i) => <div key={i} className={i === n ? "now" : ""}>KEY_{k === "Shift" ? "LEFTSHIFT" : "INSERT"} {v}</div>)}</div><Word size={150}>{word}</Word></AbsoluteFill> }
+/* The key goes down one layer with each beat. */
+const Layers = ({ word, app }: { word: string; app: string }) => { const f = useCurrentFrame(), rows = [["cliphistory"], ["Linux kernel"], ["Wayland", "X11", "TTY"], [app]]
+  return <AbsoluteFill style={{ background: "#0e171c" }}>{rows.map((names, i) => { const t = Math.max(0, Math.min(1, (f - b(i)) / 9)), fill = 1 - (1 - t) ** 3; return <div key={i} className="layer" style={{ top: 130 + i * 285 }}>{names.map((name) => <div key={name} style={{ color: fill > 0.5 ? "#0e171c" : "#7f959e" }}><em style={{ height: `${fill * 100}%` }} /><span>{name}</span></div>)}</div> })}<Word size={150}>{word}</Word></AbsoluteFill> }
+
+/* The end slides in like a workspace. The address is pasted, and then it stays on the screen. */
+const out = (f: number, from: number, len: number) => { const t = Math.max(0, Math.min(1, (f - from) / len)); return 1 - (1 - t) ** 4 }
+const End = ({ more, free }: { more: string; free: string }) => { const f = useCurrentFrame(), open = out(f, 40, 26) * 610
+  return <AbsoluteFill style={{ background: "#0e171c", transform: `translateY(${(1 - out(f, 0, 28)) * 1920}px)` }}><Img src={staticFile("site.jpg")} style={{ position: "absolute", width: 1080, top: 330 + open }} />
+    <div className="end" style={{ height: open }}><b>{more}</b><span>{free}</span></div>
+    <div className="bar"><div className="address"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#4b5b66" strokeWidth="2.4"><rect x="4" y="10.5" width="16" height="10" rx="1.5" /><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" /></svg>{f >= 28 && "cliphistory.noelnovo.dev"}</div></div></AbsoluteFill> }
 
 export function Reel({ lang }: { lang: Lang }) {
   const w = WORDS[lang], log = { file: "f3", still: true, wide: true, at: [720, 560] as [number, number], z: 0.75, bg: TERM }
@@ -75,9 +89,9 @@ export function Reel({ lang }: { lang: Lang }) {
     <Cut from={32} to={38}><Word size={lang === "en" ? 250 : 220}>{w.event}</Word></Cut><Cut from={38} to={40}><Full size={lang === "en" ? 226 : 220} bg="#6ee7c8" ink="#0e171c">{w.poll}</Full></Cut>
     <Cut from={40} to={42}><Shot file="f4" wide from={118} at={[720, 200]} z={0.78} bg={TERM} /></Cut><Cut from={42} to={44}><Shot file="f4" still wide from={200} at={[375, 200]} z={2.05} hit bg={TERM} /></Cut><Cut from={40} to={44}><Word size={176}>{w.cpu}</Word></Cut>
     <Cut from={44} to={46}><Shot file="f5" still wide from={30} at={[720, 900]} z={0.75} bg="#1f1f1f" /><Word size={lang === "en" ? 200 : 180}>{w.part}</Word></Cut><Cut from={46} to={48}><Shot file="f5" still wide from={30} at={[568, 1000]} z={0.95} hit bg="#1f1f1f" /><Word size={200}>{w.language}</Word></Cut>
-    {SYSTEMS.map(([name, size, bg, ink], i) => <Cut key={name} from={48 + i} to={49 + i}><Full {...{ size, bg, ink }}>{name}</Full></Cut>)}
-    <Cut from={54} to={60}><Page /></Cut>
-    <Cut from={60} to={64}><Img src={staticFile("site.jpg")} style={{ position: "absolute", width: 1080, top: 505 }} /><div className="url" style={{ fontSize: 124 }}>{"cliphistory\n.noelnovo.dev"}</div></Cut><Cut from={62} to={64}><Img src={staticFile("site.jpg")} style={{ position: "absolute", width: 1080, top: 635 }} /><div className="url" style={{ fontSize: 124, height: 690 }}>{`cliphistory\n.noelnovo.dev\n\n`}<span style={{ position: "absolute", left: 48, top: 510 }}>{w.free}</span></div></Cut>
-    {[0, 2, 4, 6, 8, 21, 21.5, 22, 27, 27.5, 28, 28.5].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[23, 24.5, 29, 30.5, 33, 34, 35, 36, 37, 42].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
+    {SYSTEMS.slice(0, 5).map(([name, size, bg, ink], i) => <Cut key={name} from={56 + i} to={57 + i}><Full {...{ size, bg, ink }}>{name}</Full></Cut>)}
+    <Cut from={48} to={52}><Events word={w.press} /></Cut><Cut from={52} to={56}><Layers word={w.kernel} app={w.app} /></Cut>
+    <Sequence from={b(61)}><Full {...{ size: 196, bg: "#0e171c", ink: "#6ee7c8" }}>Hyprland</Full><Sequence from={b(62) - b(61)}><End more={w.more} free={w.free} /></Sequence></Sequence>
+    {[0, 2, 4, 6, 8, 21, 21.5, 22, 27, 27.5, 28, 28.5, 48, 49, 50, 51].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[23, 24.5, 29, 30.5, 33, 34, 35, 36, 37, 42, 55, 63].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
   </AbsoluteFill>
 }

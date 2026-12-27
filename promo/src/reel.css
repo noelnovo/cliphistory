@@ -27,3 +27,18 @@ kbd{display:inline-grid;place-content:center;min-width:150px;height:150px;paddin
 .page{position:absolute;left:70px;right:70px;top:410px;height:980px;overflow:hidden;border-radius:28px;background:#fabd2f;box-shadow:0 30px 80px #0008}
 .page img{width:100%;display:block}
 .sun{position:absolute;left:0;right:0;bottom:0;height:300px;background-position:50% 0;background-size:1200px 300px;background-repeat:no-repeat;image-rendering:pixelated}
+
+.desk{background:linear-gradient(165deg,#d6e8fa,#8db9e8 55%,#4a86cf);color:#17202b}
+.pad{position:absolute;left:60px;right:60px;top:400px;height:700px;border-radius:18px;background:#fff;box-shadow:0 20px 60px #0b2a5440;font-size:38px}
+.padbar{display:flex;justify-content:space-between;padding:18px 28px;background:#eaf1f9;border-radius:18px 18px 0 0;font-size:30px;color:#444}.pad p{margin:30px 36px}.pad u{display:inline-block;width:3px;height:44px;background:#17202b}
+.tasks{position:absolute;left:0;right:0;top:1345px;height:90px;background:#eef3f9ee;display:flex;gap:36px;align-items:center;justify-content:center}.tasks>i{width:46px;height:46px;border-radius:10px}
+.logo{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:46px;height:46px}.logo i{background:#0067c0}
+.busy{position:absolute;left:800px;top:800px;width:54px;height:54px;border-radius:50%;border:9px solid #0067c033;border-top-color:#0067c0}
+.subpad{position:absolute;left:0;right:0;top:1435px;bottom:0;background:#e4eaf4}
+.panel{width:700px;height:800px;overflow:hidden;border-radius:18px;border:2px solid #c9ced6;background:#f3f4f7;box-shadow:0 34px 80px #0b2a5466;color:#1b1b1b;font-size:30px;line-height:1.35}
+.grip{width:64px;height:8px;border-radius:4px;background:#b8bcc4;margin:12px auto 0}
+.tabs{display:flex;justify-content:space-between;padding:12px 34px 0;color:#444}.tabs span{padding:0 8px 10px;border-bottom:4px solid transparent}.tabs .on{color:#0067c0;border-color:#0067c0}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:18px 30px}.bar span{border:2px solid #d5d5d5;border-radius:8px;background:#fff;padding:4px 20px;font-size:28px}
+.card{position:relative;margin:0 22px 14px;padding:20px 74px 20px 26px;border:2px solid #e3e3e3;border-radius:12px;background:#fff}.card img{height:170px;display:block}.card i{position:absolute;right:16px;color:#555;line-height:0}
+.picker{width:700px;border:5px solid #ffaa46;background:#1b1b1b;color:#fff;padding:14px;font-size:30px;line-height:1.35}.picker>div{display:flex;gap:18px;align-items:center;padding:12px 14px}.picker .on{background:#4068a8}.picker .filter{background:#0a0a0a;color:#9a9a9a;margin-bottom:8px}.picker i{font:normal 26px "IBM Plex Mono",monospace;color:#a9b8d0}.picker .on i{color:#fff}.picker img{height:100px}
+.mini{width:455px;overflow:hidden;border-radius:12px}.mini>*{zoom:.65}

@@ -31,7 +31,7 @@
   .sun{height:300px;background:url(/sunrise.png) 50% 0/1200px 300px no-repeat;image-rendering:pixelated}
   .key{display:inline-block;border:1px solid currentColor;border-bottom-width:3px;padding:0 .4em;font-size:.88em;line-height:1.45}
   .btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--color-focus);color:var(--color-ink);padding:.6rem 1.1rem;font-weight:600;text-decoration:none;cursor:pointer}
-  .btn:hover{background:#ffd97a}
+  .btn:hover{background:#ffd97a}.btn:disabled{opacity:.55;cursor:default}
   .cmd{position:relative;background:#121414;border:1px solid var(--color-line)}
   .cmd pre{overflow-x:auto;padding:.8rem 1rem;font-size:.875rem;line-height:1.6}
   .cmd button{display:block;width:100%;text-align:left;border-top:1px solid var(--color-line);padding:.45rem 1rem;font-size:.875rem;color:var(--color-mist);cursor:pointer}
@@ -41,7 +41,6 @@
   .spaces a{padding:.25rem clamp(.4rem,1.6vw,.7rem);text-decoration:none;color:var(--color-mist);border-bottom:2px solid transparent}
   .spaces a:hover{color:#fff}
   .spaces a:target-current{background:var(--color-row);color:#fff;border-color:#fff}
-  .win11{border-radius:8px;border:1px solid #9fb0c4;background:#eef3f9;color:#1b1f24;overflow:hidden;font-family:"Segoe UI",var(--font-sans)}
 }
 @supports not (scroll-target-group:auto){.spaces a.target-current{background:var(--color-row);color:#fff;border-color:#fff}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

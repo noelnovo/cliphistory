@@ -22,12 +22,29 @@ function Keys({ f, at, names, y, small }: { f: number; at: number; names: string
   return <div className={small ? "keys small" : "keys"} style={{ top: y, ...(small ? { opacity: ramp(f, at - 8, at - 3) * (1 - ramp(f, at + 24, at + 32)) } : {}) }}>{names.map((k, i) => { const d = press(f, at + i * 3); return <kbd key={k} style={{ transform: `translateY(${d * 12}px)`, boxShadow: `0 ${16 - d * 12}px 0 #9aa8bf` }}>{k}</kbd> })}</div>
 }
 
-/* 1. The wait. The user's own recording goes in the frame. */
-const Win = ({ f, at }: Part) => <AbsoluteFill className="pale">
-  <Keys f={f} at={20} names={["Win", "V"]} y={290} />
-  <div className="slot" style={rise(f, 26, 40)}>{WIN ? <OffthreadVideo src={staticFile("win.mp4")} muted /> : <>Aquí va tu grabación<br />de Win + V, sin cortes</>}</div>
-  <Sound at={18} file="key" /><Sound at={22} file="key" />{f > at[1] && null}
-</AbsoluteFill>
+const TEXTS = ["panicked at src/pool.rs:88: called `Option::unwrap()` on a `None` value", "kubectl -n prod rollout undo deploy/api", "ssh -N -L 5432:db.internal:5432 bastion.example.com"]
+const Icon = ({ d, size = 40 }: { d: string; size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+const TABS = ["M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", "M9 10h.01M15 10h.01M8 14.5c2 2.5 6 2.5 8 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", "M4 6h16v12H4zM9 10H7v4h2v-2M12 10v4M15 14v-4h2.5M15 12h2", "M7 9h.01M7 15h.01M12 15h4M17 7c2 3 2 7 0 10", "M6 19h4v-2c-6-3-5-11 2-11s8 8 2 11v2h4", "M9 5H6v15h12V5h-3M9 3.5h6v3H9z"]
+const Card = ({ children }: { children: ReactNode }) => <div className="card">{children}<i style={{ top: 4 }}><Icon d="M6 12h.01M12 12h.01M18 12h.01" size={34} /></i><i style={{ bottom: 6 }}><Icon d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" size={34} /></i></div>
+/* The Win+V panel of Windows 11, drawn. 700 px wide. */
+const WinPanel = () => <div className="panel"><div className="grip" /><div className="tabs">{TABS.map((d, i) => <span key={d} className={i === 5 ? "on" : ""}><Icon d={d} /></span>)}</div>
+  <div className="bar"><b>Portapapeles</b><span>Borrar todo</span></div><Card>{TEXTS[0]}</Card><Card><Img src={staticFile("chart.png")} /></Card><Card>{TEXTS[1]}</Card><Card>{TEXTS[2]}</Card></div>
+/* The picker of cliphistory, drawn. 700 px wide. */
+const OurPanel = () => <div className="picker"><div className="filter">filter…</div>{[TEXTS[0], null, TEXTS[1], TEXTS[2]].map((t, i) => <div key={i} className={i ? "" : "on"}><i>[00{i + 1}]</i>{t ?? <Img src={staticFile("chart.png")} />}</div>)}</div>
+
+/* 1. The wait. The user's own recording can replace the drawing. */
+const Win = ({ f, at }: Part) => {
+  const push = 1 + 0.05 * ramp(f, 20, at[2] + 60, soft), show = at[2] + 16, turn = f * 11
+  return <AbsoluteFill className="desk">{WIN ? <OffthreadVideo src={staticFile("win.mp4")} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "50% 60%" }}>
+    <div className="pad"><div className="padbar"><span>notas.txt: Bloc de notas</span><span>─&ensp;□&ensp;✕</span></div><p>El comando para el túnel era<br /><u style={{ opacity: Math.floor(f / 16) % 2 }} /></p></div>
+    <div className="at" style={{ left: 190, top: 525, ...(f < show ? { opacity: 0 } : rise(f, show, 60)) }}><WinPanel /></div>
+    {f > 30 && f < show && <div className="busy" style={{ transform: `rotate(${turn}deg)` }} />}
+    <div className="tasks"><span className="logo">{[0, 1, 2, 3].map((i) => <i key={i} />)}</span><i style={{ borderRadius: 30, border: "6px solid #555" }} /><i style={{ background: "#e8b43c" }} /><i style={{ background: "#4a86cf" }} /></div></AbsoluteFill>}
+    <Keys f={f} at={20} names={["Win", "V"]} y={150} /><div className="subpad" />
+    <Sound at={18} file="key" /><Sound at={22} file="key" /><Sound at={show} file="tap" volume={0.3} />
+    <div className="note" style={{ top: 1660, color: "#33455f" }}>Recreación de Windows 11. La espera no está medida.</div>
+  </AbsoluteFill>
+}
 
 /* 2. What Win+V brings with it. Each layer goes under the last one, and the camera goes down. */
 const Stack = ({ f, at }: Part) => {
@@ -36,10 +53,10 @@ const Stack = ({ f, at }: Part) => {
     <div className="keys" style={{ top: 260, ...rise(f, 0) }}><kbd>Win</kbd><kbd>V</kbd></div>
     <div className="box" style={{ left: 70, right: 70, top: 500, ...rise(f, at[1] + 24) }}><b>TextInputHost.exe</b><div className="chips">{["portapapeles", "emojis", "teclado táctil"].map((c, i) => <span key={c} style={{ opacity: ramp(f, at[2] + i * 9 - 10, at[2] + i * 9) }}>{c}</span>)}</div></div>
     <div className="box" style={{ left: 70, right: 70, top: 750, ...rise(f, at[3] + 8) }}><b>XAML</b>La capa de interfaz de Windows</div>
-    <div className="box old" style={{ left: 70, right: 70, top: 950, ...rise(f, at[4] + 22) }}><b>edgehtml.dll</b><span style={{ opacity: ramp(f, at[5], at[5] + 10) }}>Motor de Edge Legacy, retirado en 2021</span></div>
-    <div className="term" style={{ left: 70, right: 70, top: 1190, ...rise(f, at[6]) }}><i>C:\&gt;</i> <Typed f={f} at={at[6] + 22} text={"tasklist /m edgehtml.dll"} speed={0.7} /></div>
-    <div className="note" style={{ top: 1340, opacity: ramp(f, at[4] + 30, at[4] + 42) }}>Fuente: depuración de un usuario en el foro de Microsoft, Windows 11 25H2</div>
-  </div>{[at[1] + 24, at[3] + 8, at[4] + 22].map((a) => <Sound key={a} at={a} file="tap" volume={0.35} />)}{[0, 6, 12, 18, 24].map((n) => <Sound key={n} at={at[6] + 22 + n} file="key" volume={0.25} />)}</AbsoluteFill>
+    <div className="box old" style={{ left: 70, right: 70, top: 950, ...rise(f, at[4] + 22), ...(f > at[6] - 2 ? { opacity: 1, transform: `scale(${1 + 0.055 * pop(f, at[6])})` } : {}) }}><b>edgehtml.dll</b><span style={{ opacity: ramp(f, at[5], at[5] + 10) }}>Motor de Edge Legacy, retirado en 2021</span></div>
+    <div className="term" style={{ left: 70, right: 70, top: 1200, ...rise(f, at[7]) }}><i>C:\&gt;</i> <Typed f={f} at={at[7] + 22} text={"tasklist /m edgehtml.dll"} speed={0.7} /></div>
+    <div className="note" style={{ top: 1340, opacity: ramp(f, at[4] + 30, at[4] + 42) }}>Fuentes: traza de Windows 11 25H2 y registro de fallos de 21H2,<br />publicados por usuarios en los foros de Microsoft</div>
+  </div>{[at[1] + 24, at[3] + 8, at[4] + 22].map((a) => <Sound key={a} at={a} file="tap" volume={0.35} />)}{[0, 6, 12, 18, 24].map((n) => <Sound key={n} at={at[7] + 22 + n} file="key" volume={0.25} />)}</AbsoluteFill>
 }
 
 /* 3. The other options on Linux, with the commands from cliphist's own README. */
@@ -74,10 +91,10 @@ const Fast = ({ f, at }: Part) => {
   const col = (x: number, y: number, name: string, cls: string, a: number, h = 130) => <div className={`box ${cls}`} style={{ left: x, width: 455, top: y, height: h, padding: "0 20px", display: "grid", placeContent: "center", textAlign: "center", ...rise(f, a, 40) }}><b style={{ fontSize: 42 }}>{name}</b></div>
   return <AbsoluteFill className="pale">
     <div className="at" style={{ left: 70, top: 250, width: 455, textAlign: "center", fontWeight: 700, fontSize: 48 }}>Win + V</div><div className="at" style={{ left: 555, top: 250, width: 455, textAlign: "center", fontWeight: 700, fontSize: 48 }}>cliphistory</div>
-    {col(70, 340, "TextInputHost", "", 4)}{col(70, 490, "XAML", "", 8)}{col(70, 640, "edgehtml.dll", "old", 12)}{col(70, 790, "la lista", "dark", 16)}
-    {col(555, 340, "Rust, 9 MB", "blue", at[1])}{col(555, 490, "OpenGL", "blue", at[2] + 6)}{col(555, 640, "la lista", "dark", at[2] + 20)}
+    {col(70, 340, "TextInputHost", "", 4)}{col(70, 490, "XAML", "", 8)}{col(70, 640, "edgehtml.dll", "old", 12)}<div className="at mini" style={{ left: 70, top: 790, height: 200, ...rise(f, 16, 40) }}><WinPanel /></div>
+    {col(555, 340, "Rust, 9 MB", "blue", at[1])}{col(555, 490, "OpenGL", "blue", at[2] + 6)}<div className="at mini" style={{ left: 555, top: 640, height: 350, ...rise(f, at[2] + 20, 40) }}><OurPanel /></div>
     <div className="at" style={{ left: 70, right: 70, top: 1080, textAlign: "center", fontSize: 76, fontWeight: 750, opacity: ramp(f, at[3] - 4, at[3] + 4) * (1 - up), color: "#5a6a84" }}>{["motor web", "Qt", "GTK"].map((x, i) => <span key={x} style={{ margin: "0 26px" }}><span className="strike" style={{ "--s": ramp(f, at[3] + 8 + i * 16, at[3] + 18 + i * 16) } as CSSProperties}>{x}</span></span>)}</div>
-    <div className="num" style={{ left: 0, right: 0, top: 1010, textAlign: "center", fontSize: 260, color: "#4068a8", opacity: up }}>{n} ms</div>
+    <div className="num" style={{ left: 0, right: 0, top: 1040, textAlign: "center", fontSize: 260, color: "#4068a8", opacity: up }}>{n} ms</div>
     <div className="note" style={{ top: 1310, opacity: ramp(f, at[4] + 20, at[4] + 30) }}>Del comando a la ventana. Mediana de 20 aperturas,<br />2 núcleos y OpenGL por software.</div>
     <Sound at={at[1]} file="tap" /><Sound at={at[2] + 6} file="tap" /><Sound at={at[4] + 22} file="done" volume={0.3} />
   </AbsoluteFill>

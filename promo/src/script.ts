@@ -1,7 +1,8 @@
 /* The words of the video. Each line is one subtitle, and the picture follows the lines.
    When the voice is recorded, put it in public/voice.wav, set VOICE and give each line
    its start in seconds: { t: "...", at: 12.4 }. Lines without a start are timed by their length.
-   Put the recording of Win+V in public/win.mp4 and set WIN. */
+   The first scene draws the Windows panel. To show a recording of it, put it in
+   public/win.mp4 and set WIN. */
 export const VOICE = false
 export const WIN = false
 
@@ -14,12 +15,13 @@ export const SCRIPT = {
     …y espero.
     Para ver una lista de cosas que ya he copiado.`),
   stack: lines(`
-    Mira lo que hay detrás.
+    ¿Qué está haciendo? Mira lo que carga.
     No se abre una ventanita: entra TextInputHost,
     el mismo proceso de los emojis y el teclado táctil.
     La interfaz va en XAML.
-    Y dentro todavía carga edgehtml.dll,
+    Y dentro carga edgehtml.dll,
     el motor web del Edge antiguo, retirado en 2021.
+    Un motor web para enseñarte una lista.
     No te fíes de mí: abre Win + V y lanza este tasklist.`),
   linux: lines(`
     ¿Y en Linux? Pues depende.
@@ -60,7 +62,7 @@ export type Scene = keyof typeof SCRIPT
 
 const FPS = 30, WORDS = 3.1, GAP = 0.22, PAUSE: Partial<Record<Scene, number>> = { text: 1.2, image: 1.6, end: 5.5, fast: 0.8 }
 /* Extra time after a line, in seconds, where the picture needs it. */
-const HOLD: Record<string, number> = { "win:0": 0.6, "win:1": 1.2, "stack:6": 1.6, "text:2": 1, "text:3": 0.6, "image:2": 0.9, "image:3": 0.9, "sleep:3": 0.5 }
+const HOLD: Record<string, number> = { "win:0": 0.6, "win:1": 1.2, "stack:6": 0.8, "stack:7": 1.6, "text:2": 1, "text:3": 0.6, "image:2": 0.9, "image:3": 0.9, "sleep:3": 0.5 }
 
 const spoken = (t: string) => Math.max(0.9, t.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).reduce((n, w) => n + Math.max(0.55, w.length / 5.2), 0) / WORDS)
 let clock = 0

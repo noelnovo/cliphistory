@@ -25,7 +25,8 @@ For a large change, open an issue first, so that we agree on the approach before
 
 4. Open a pull request against `dev`, not `main`. A merge into `main` publishes a release.
 
-If this is your first pull request here, CI waits until a maintainer approves the run.
+CI on a pull request from a fork waits until the maintainer approves the run. Only the maintainer can merge
+and publish releases.
 
 The README explains [how to build, test and run your working tree](README.md#development) without
 touching your own history, and [where everything is](README.md#repository-layout).

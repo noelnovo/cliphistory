@@ -12,8 +12,8 @@ const b = (beat: number) => Math.round(beat * 28.125)
 const MOVE = b(13) - b(16)
 export const LENGTH = b(74) + MOVE
 const WORDS = {
-  en: { rust: "built\nin Rust", fast: "fast", what: "fast\nclipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", once: "no\nduplicates", saved: "from copy\nto SQLite", kernel: "through\nthe kernel", app: "your app", more: "Check\nit out" },
-  es: { rust: "hecho\nen Rust", fast: "rápido", what: "historial\nde copias\nrápido\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", once: "sin\nduplicados", saved: "de la copia\na SQLite", kernel: "a través\ndel kernel", app: "tu programa", more: "Check\nit out" },
+  en: { rust: "built\nin Rust", fast: "fast", what: "fast\nclipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", once: "no\nduplicates", saved: "from copy\nto SQLite", via: "paste via\n/dev/uinput", into: "into\nany app", on: "on any\nLinux", app: "your app", more: "Check\nit out" },
+  es: { rust: "hecho\nen Rust", fast: "rápido", what: "historial\nde copias\nrápido\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", once: "sin\nduplicados", saved: "de la copia\na SQLite", via: "pega por\n/dev/uinput", into: "en cualquier\nprograma", on: "en cualquier\nLinux", app: "el tuyo", more: "Check\nit out" },
 }
 type Lang = keyof typeof WORDS
 
@@ -39,7 +39,7 @@ const Picker = ({ file, from, z = 1, x = 0, hit, low }: { file: string; from: nu
   return <AbsoluteFill style={{ background: "#1b1b1b" }}><div style={{ position: "absolute", left: 0, top: low ? 680 : 230, width: 1080 * Math.min(1, z), height: low ? 1240 : 675, overflow: "hidden" }}><Freeze frame={from}><OffthreadVideo src={staticFile(`take/${file}.mp4`)} muted style={{ position: "absolute", width: 1440 * s, height: 1400 * s, left: -(96 + x) * s, top: -97 * s }} /></Freeze></div></AbsoluteFill> }
 const Cut = ({ from, to, children }: { from: number; to: number; children: ReactNode }) => <Sequence from={b(from)} durationInFrames={b(to) - b(from)}>{children}</Sequence>
 /* The captions take turns: one at the top, one at the bottom. */
-const Word = ({ children, size = 180, up }: { children: string; size?: number; up?: boolean }) => <div className="word" style={{ left: SAFE.left, ...(up ? { top: SAFE.top } : { bottom: 1920 - SAFE.bottom }), fontSize: fit(children, size) }}>{children}</div>
+const Word = ({ children, size = 180, up, ink }: { children: string; size?: number; up?: boolean; ink?: string }) => <div className="word" style={{ left: SAFE.left, ...(up ? { top: SAFE.top } : { bottom: 1920 - SAFE.bottom }), fontSize: fit(children, size), ...(ink && { color: ink, mixBlendMode: "normal" }) }}>{children}</div>
 /* The recording ends above the caption, so that the caption has a plain background. */
 const Above = ({ y, paper, children }: { y: number; paper: string; children: ReactNode }) => <AbsoluteFill style={{ background: paper }}><div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: y, overflow: "hidden" }}>{children}</div></AbsoluteFill>
 const Sound = ({ at, file, volume = 0.5 }: { at: number; file: string; volume?: number }) => <Sequence from={b(at)} layout="none"><Audio src={staticFile(`audio/${file}.mp3`)} volume={volume} /></Sequence>
@@ -72,17 +72,21 @@ const SYSTEMS: [string, string, string][] = [["Wayland", "#6ee7c8", "#0e171c"], 
 /* Why the paste works everywhere: paster-uinput is a virtual keyboard inside the kernel, below the display server.
    These are the bytes that it writes: type, code and value of each input_event, with a sync event after each key. */
 const PACKETS = ["01 00 2a 00 01 00 00 00", "01 00 6e 00 01 00 00 00", "01 00 6e 00 00 00 00 00", "01 00 2a 00 00 00 00 00"].flatMap((key) => [key, "00 00 00 00 00 00 00 00"])
-const SLOT = 716, CELL = 60
-const Uinput = () => { const f = useCurrentFrame(), fall = 22, lands = PACKETS.map((_, i) => b(i / 2)), hit = Math.max(0, ...lands.map((at) => (f >= at ? Math.exp(-(f - at) / 5) : 0)))
+const SLOT = 776, CELL = 60
+const Uinput = ({ word }: { word: string }) => { const f = useCurrentFrame(), fall = 22, lands = PACKETS.map((_, i) => b(i / 2)), hit = Math.max(0, ...lands.map((at) => (f >= at ? Math.exp(-(f - at) / 5) : 0)))
   const wave = (x: number, y: number) => Math.min(1, lands.reduce((sum, at, i) => { const t = f - at; return t < 0 ? sum : sum + Math.exp(-(((Math.hypot(x, y) - t * 34) / 75) ** 2)) * Math.exp(-t / 34) * (i % 2 ? 0.45 : 1) }, 0))
   return <AbsoluteFill style={{ background: "#0e171c" }}>
-    <div style={{ position: "absolute", left: 0, top: 420, width: 1080, height: SLOT - 420, overflow: "hidden" }}>{PACKETS.map((bytes, i) => { const t = (f - lands[i] + fall) / fall; return t > 0 && t < 1.25 && <div key={i} className="packet" style={{ top: -70 + t ** 2 * 366, color: i % 2 ? "#5d747e" : "#6ee7c8" }}>{bytes}</div> })}</div>
+    <div style={{ position: "absolute", left: 0, top: 530, width: 1080, height: SLOT - 530, overflow: "hidden" }}>{PACKETS.map((bytes, i) => { const t = (f - lands[i] + fall) / fall; return t > 0 && t < 1.25 && <div key={i} className="packet" style={{ top: -70 + t ** 2 * 316, color: i % 2 ? "#5d747e" : "#6ee7c8" }}>{bytes}</div> })}</div>
     {Array.from({ length: 20 * 18 }, (_, i) => { const x = i % 18, y = Math.floor(i / 18), w = wave((x - 8.5) * CELL, y * CELL); return <i key={i} style={{ position: "absolute", left: x * CELL + 3, top: SLOT + 18 + y * CELL + 3, width: CELL - 6, height: CELL - 6, background: `color-mix(in srgb, #6ee7c8 ${Math.round(w * 100)}%, #15262e)` }} /> })}
     <div style={{ position: "absolute", left: 0, right: 0, top: SLOT, height: 14, background: `color-mix(in srgb, #fff ${Math.round(hit * 100)}%, #6ee7c8)` }} />
-    <div className="kernel" style={{ top: SLOT + 18 + 5 * CELL }}>Linux kernel</div><Word up>/dev/uinput</Word></AbsoluteFill> }
-/* The key goes down one layer with each beat. */
-const Layers = ({ word, app }: { word: string; app: string }) => { const f = useCurrentFrame(), rows = [["cliphistory"], ["Linux kernel"], ["Wayland", "X11", "TTY"], [app]]
-  return <AbsoluteFill style={{ background: "#0e171c" }}>{rows.map((names, i) => { const t = Math.max(0, Math.min(1, (f - b(i)) / 9)), fill = 1 - (1 - t) ** 3; return <div key={i} className="layer" style={{ top: 285 + i * 168 }}>{names.map((name) => <div key={name} style={{ color: fill > 0.5 ? "#0e171c" : "#7f959e" }}><em style={{ height: `${fill * 100}%` }} /><span>{name}</span></div>)}</div> })}<Word>{word}</Word></AbsoluteFill> }
+    <div className="kernel" style={{ top: SLOT + 18 + 4 * CELL }}>Linux kernel</div><Word up>{word}</Word></AbsoluteFill> }
+/* The real pastes again, side by side: one more program with each half beat, and the last place is free. `c` is the middle of the tile. */
+const TILES: [string, [number, number], number][] = [["term", [300, 640], 0.8], ["code", [400, 760], 0.55], ["writer", [540, 640], 0.42], ["calc", [600, 640], 0.5], ["web", [400, 520], 0.62]]
+const Tiles = ({ word, app }: { word: string; app: string }) => { const f = useCurrentFrame()
+  return <AbsoluteFill style={{ background: "#0e171c" }}>{[...TILES, null].map((tile, i) => { const t = f - b(i / 2), pop = t < 0 ? 0 : Math.exp(-t / 4), name = tile ? PASTE[tile[0]].name : app
+    return <div key={i} className="tile" style={{ left: 120 + (i % 2) * 398, top: 285 + Math.floor(i / 2) * 196, transform: `scale(${1 + pop * 0.12})`, zIndex: pop > 0.1 ? 1 : 0, background: tile || t < 0 ? "#15262e" : "#6ee7c8", color: tile || t < 0 ? "#5d747e" : "#0e171c" }}>
+      {t >= 0 && tile ? <div style={{ position: "absolute", width: 1080, height: 1920, left: 191 - tile[1][0] * tile[2], top: 91 - tile[1][1] * tile[2], transform: `scale(${tile[2]})`, transformOrigin: "0 0" }}><Shot {...PASTE[tile[0]].done} from={PASTE[tile[0]].done.from + 14} still /></div> : name}
+      <i style={{ opacity: pop }} /></div> })}<Word>{word}</Word></AbsoluteFill> }
 
 /* The same text is copied again: its entry goes back to the top, and there is still only one. */
 const ENTRIES = ["10.0.4.17", "cargo test", "git revert", "ssh -N -L 5432", "docs.rs/axum"], AGAIN = 3
@@ -117,10 +121,10 @@ export function Reel({ lang }: { lang: Lang }) {
     <Cut from={32} to={38}><Word up size={150}>{w.event}</Word></Cut><Cut from={38} to={40}><Full bg="#6ee7c8" ink="#0e171c">{w.poll}</Full></Cut>
     <Cut from={40} to={42}><Shot file="f4" wide from={118} at={[720, 200]} z={0.78} bg={TERM} /></Cut><Cut from={42} to={44}><Shot file="f4" still wide from={200} at={[300, 200]} z={1.6} hit bg={TERM} /></Cut><Cut from={40} to={44}><Word>{w.cpu}</Word></Cut>
     <Cut from={44} to={46}><Once word={w.once} /></Cut><Cut from={46} to={48}><Saved word={w.saved} /></Cut>
-    {SYSTEMS.slice(0, 5).map(([name, bg, ink], i) => <Cut key={name} from={56 + i} to={57 + i}><Full {...{ bg, ink }}>{name}</Full></Cut>)}
-    <Cut from={48} to={52}><Uinput /></Cut><Cut from={52} to={56}><Layers word={w.kernel} app={w.app} /></Cut>
-    <Sequence from={b(61)}><Full {...{ bg: "#0e171c", ink: "#6ee7c8" }}>Hyprland</Full><Sequence from={b(62) - b(61)}><End more={w.more} /></Sequence></Sequence>
-    {[21, 21.5, 22, 27, 27.5, 28, 28.5, 48, 49, 50, 51].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[16, 23, 24.5, 29, 30.5, 45, 46, 33, 34, 35, 36, 37, 42, 55, 63].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
+    {SYSTEMS.slice(0, 5).map(([name, bg, ink], i) => <Cut key={name} from={56 + i} to={57 + i}><Full {...{ bg, ink }}>{name}</Full><Word up size={120} ink={ink === "#6ee7c8" ? "#fff" : ink}>{w.on}</Word></Cut>)}
+    <Cut from={48} to={52}><Uinput word={w.via} /></Cut><Cut from={52} to={56}><Tiles word={w.into} app={w.app} /></Cut>
+    <Sequence from={b(61)}><Full {...{ bg: "#0e171c", ink: "#6ee7c8" }}>Hyprland</Full><Word up size={120}>{w.on}</Word><Sequence from={b(62) - b(61)}><End more={w.more} /></Sequence></Sequence>
+    {[21, 21.5, 22, 27, 27.5, 28, 28.5, 48, 49, 50, 51, 52, 52.5, 53, 53.5, 54].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[16, 23, 24.5, 29, 30.5, 45, 46, 33, 34, 35, 36, 37, 42, 54.5, 63].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
     </Sequence>
   </AbsoluteFill>
 }

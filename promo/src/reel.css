@@ -9,9 +9,7 @@
 .address{height:112px;border-radius:56px;background:#fff;color:#111a20;display:flex;align-items:center;gap:18px;padding:0 32px;font-size:62px;font-weight:600;white-space:nowrap}
 .packet{position:absolute;left:120px;font-size:54px;white-space:pre;letter-spacing:-.02em}
 .kernel{position:absolute;left:0;right:0;height:180px;padding-left:120px;display:flex;align-items:center;font-size:104px;letter-spacing:-.03em;background:#0e171c;color:#fff}
-.layer{position:absolute;left:0;right:0;height:154px;display:flex;gap:16px;font-size:84px;letter-spacing:-.03em}
-.layer>div{position:relative;flex:auto;display:grid;place-content:center start;padding-left:120px;background:#1b2a32}.layer>div+div{padding-left:28px}.layer>div+div:last-child{padding-right:140px}
-.layer em{position:absolute;left:0;right:0;top:0;background:#6ee7c8}.layer span{position:relative}
+.tile{position:absolute;width:382px;height:182px;overflow:hidden;display:grid;place-content:center;font-size:60px;letter-spacing:-.03em}.tile>i{position:absolute;inset:0;background:#6ee7c8}
 .end{position:absolute;left:0;right:0;top:430px;overflow:hidden;padding:0 120px;background:#6ee7c8;color:#0e171c;white-space:pre-line}
 .end b{display:block;margin-top:36px;font:400 180px/1.02 "Departure Mono",monospace;letter-spacing:-.03em}
 .ms{position:absolute;left:120px;right:180px;top:660px;height:130px;display:flex;gap:16px}.ms i{flex:1}

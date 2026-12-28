@@ -10,8 +10,8 @@ Promise.all([["Departure Mono", "departure-mono-latin-400-normal", "400"], ["IBM
 const b = (beat: number) => Math.round(beat * 28.125)
 export const LENGTH = b(74)
 const WORDS = {
-  en: { what: "clipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", part: "swap\nany part", language: "in any\nlanguage", press: "it presses\nthe keys", kernel: "through\nthe kernel", app: "your app", more: "Demo, docs\nand download", free: "Free and open source" },
-  es: { what: "historial\nde copias\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", part: "cambia\nuna parte", language: "en tu\nlenguaje", press: "pulsa\nlas teclas", kernel: "a través\ndel kernel", app: "tu programa", more: "Demo, guía\ny descarga", free: "Gratis y de código abierto" },
+  en: { what: "clipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", part: "swap\nany part", saved: "from copy\nto SQLite", press: "it presses\nthe keys", kernel: "through\nthe kernel", app: "your app", more: "Demo, docs\nand download", free: "Free and open source" },
+  es: { what: "historial\nde copias\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", part: "cambia\nuna parte", saved: "de la copia\na SQLite", press: "pulsa\nlas teclas", kernel: "a través\ndel kernel", app: "tu programa", more: "Demo, guía\ny descarga", free: "Gratis y de código abierto" },
 }
 type Lang = keyof typeof WORDS
 
@@ -67,6 +67,11 @@ const Events = ({ word }: { word: string }) => { const f = useCurrentFrame(), n 
 const Layers = ({ word, app }: { word: string; app: string }) => { const f = useCurrentFrame(), rows = [["cliphistory"], ["Linux kernel"], ["Wayland", "X11", "TTY"], [app]]
   return <AbsoluteFill style={{ background: "#0e171c" }}>{rows.map((names, i) => { const t = Math.max(0, Math.min(1, (f - b(i)) / 9)), fill = 1 - (1 - t) ** 3; return <div key={i} className="layer" style={{ top: 130 + i * 285 }}>{names.map((name) => <div key={name} style={{ color: fill > 0.5 ? "#0e171c" : "#7f959e" }}><em style={{ height: `${fill * 100}%` }} /><span>{name}</span></div>)}</div> })}<Word size={150}>{word}</Word></AbsoluteFill> }
 
+/* Measured: 5 ms from the copy to the entry in the database. One block for each millisecond. */
+const Saved = ({ word }: { word: string }) => { const f = useCurrentFrame(), n = Math.min(5, 1 + Math.floor(f / 5)); return <AbsoluteFill style={{ background: "#4169ad" }}>
+  <div className="big" style={{ left: 36, top: 210, fontSize: 396 }}>{n} ms</div><div className="ms">{[1, 2, 3, 4, 5].map((i) => <i key={i} style={{ background: i <= n ? "#fff" : "#345690" }} />)}</div>
+  <div className="big" style={{ left: 48, top: 1130, fontSize: 150 }}>{word}</div></AbsoluteFill> }
+
 /* The end slides in like a workspace. The address is pasted, and then it stays on the screen. */
 const out = (f: number, from: number, len: number) => { const t = Math.max(0, Math.min(1, (f - from) / len)); return 1 - (1 - t) ** 4 }
 const End = ({ more, free }: { more: string; free: string }) => { const f = useCurrentFrame(), open = out(f, 40, 26) * 610
@@ -88,10 +93,10 @@ export function Reel({ lang }: { lang: Lang }) {
     {([[32, 142], [33, 160], [34, 212], [35, 260], [36, 304], [37, 358]] as const).map(([x, from], i, all) => <Cut key={x} from={x} to={all[i + 1]?.[0] ?? 38}><Shot {...log} from={from} /></Cut>)}
     <Cut from={32} to={38}><Word size={lang === "en" ? 250 : 220}>{w.event}</Word></Cut><Cut from={38} to={40}><Full size={lang === "en" ? 226 : 220} bg="#6ee7c8" ink="#0e171c">{w.poll}</Full></Cut>
     <Cut from={40} to={42}><Shot file="f4" wide from={118} at={[720, 200]} z={0.78} bg={TERM} /></Cut><Cut from={42} to={44}><Shot file="f4" still wide from={200} at={[375, 200]} z={2.05} hit bg={TERM} /></Cut><Cut from={40} to={44}><Word size={176}>{w.cpu}</Word></Cut>
-    <Cut from={44} to={46}><Shot file="f5" still wide from={30} at={[720, 900]} z={0.75} bg="#1f1f1f" /><Word size={lang === "en" ? 200 : 180}>{w.part}</Word></Cut><Cut from={46} to={48}><Shot file="f5" still wide from={30} at={[568, 1000]} z={0.95} hit bg="#1f1f1f" /><Word size={200}>{w.language}</Word></Cut>
+    <Cut from={44} to={46}><Shot file="f5" still wide from={30} at={[720, 900]} z={0.75} bg="#1f1f1f" /><Word size={lang === "en" ? 200 : 180}>{w.part}</Word></Cut><Cut from={46} to={48}><Saved word={w.saved} /></Cut>
     {SYSTEMS.slice(0, 5).map(([name, size, bg, ink], i) => <Cut key={name} from={56 + i} to={57 + i}><Full {...{ size, bg, ink }}>{name}</Full></Cut>)}
     <Cut from={48} to={52}><Events word={w.press} /></Cut><Cut from={52} to={56}><Layers word={w.kernel} app={w.app} /></Cut>
     <Sequence from={b(61)}><Full {...{ size: 196, bg: "#0e171c", ink: "#6ee7c8" }}>Hyprland</Full><Sequence from={b(62) - b(61)}><End more={w.more} free={w.free} /></Sequence></Sequence>
-    {[0, 2, 4, 6, 8, 21, 21.5, 22, 27, 27.5, 28, 28.5, 48, 49, 50, 51].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[23, 24.5, 29, 30.5, 33, 34, 35, 36, 37, 42, 55, 63].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
+    {[0, 2, 4, 6, 8, 21, 21.5, 22, 27, 27.5, 28, 28.5, 48, 49, 50, 51].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[23, 24.5, 29, 30.5, 46, 33, 34, 35, 36, 37, 42, 55, 63].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
   </AbsoluteFill>
 }

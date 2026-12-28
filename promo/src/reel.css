@@ -16,3 +16,4 @@
 .layer em{position:absolute;left:0;right:0;top:0;background:#6ee7c8}.layer span{position:relative}
 .end{position:absolute;left:0;right:0;top:330px;overflow:hidden;padding:0 48px;background:#6ee7c8;color:#0e171c;white-space:pre-line}
 .end b{display:block;margin-top:64px;font-size:146px;line-height:1.02;font-weight:700;letter-spacing:-.035em}.end span{display:block;margin-top:38px;font-size:66px;font-weight:600}
+.ms{position:absolute;left:48px;right:48px;top:790px;height:170px;display:flex;gap:16px}.ms i{flex:1}

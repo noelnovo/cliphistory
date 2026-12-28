@@ -1,22 +1,21 @@
 .reel{background:#000;color:#fff;font:400 100px/1 "Departure Mono",monospace}
 .reel *{box-sizing:border-box}
 .big{position:absolute;white-space:pre;letter-spacing:-.02em;line-height:1.02}
-.word{position:absolute;left:48px;bottom:290px;white-space:pre;line-height:1;letter-spacing:-.03em;mix-blend-mode:difference;color:#fff}
-.word.up{bottom:auto;top:170px}
-.row{position:absolute;left:0;right:0;height:192px;padding-left:36px;display:flex;align-items:center;font-size:150px;letter-spacing:-.02em;color:#3a4a52}
+.word{position:absolute;white-space:pre;line-height:1;letter-spacing:-.03em;mix-blend-mode:difference;color:#fff}
+.row{position:absolute;left:0;right:0;height:192px;padding-left:120px;display:flex;align-items:center;font-size:116px;letter-spacing:-.02em;color:#3a4a52}
 .row.on{background:#4169ad;color:#fff}
 .bar,.end{font-family:"IBM Plex Sans",sans-serif;letter-spacing:-.01em}
-.bar{position:absolute;left:0;right:0;top:0;height:330px;padding:190px 40px 0;background:#d7e0e4}
-.address{height:112px;border-radius:56px;background:#fff;color:#111a20;display:flex;align-items:center;gap:22px;padding:0 36px;font-size:70px;font-weight:600;white-space:nowrap}
-.keys{position:absolute;left:48px;top:580px;display:flex;gap:36px}
-.key{height:250px;padding:0 38px;display:grid;place-content:center;font-size:106px;background:#22333b;color:#e8f1f3;box-shadow:0 28px 0 #14212a}
+.bar{position:absolute;left:0;right:0;top:0;height:430px;padding:290px 100px 0;background:#d7e0e4}
+.address{height:112px;border-radius:56px;background:#fff;color:#111a20;display:flex;align-items:center;gap:18px;padding:0 32px;font-size:62px;font-weight:600;white-space:nowrap}
+.keys{position:absolute;left:120px;top:590px;display:flex;gap:28px}
+.key{height:180px;padding:0 32px;display:grid;place-content:center;font-size:88px;background:#22333b;color:#e8f1f3;box-shadow:0 28px 0 #14212a}
 .key.down{background:#6ee7c8;color:#0e171c;transform:translateY(22px);box-shadow:0 6px 0 #2f8b73}
-.events{position:absolute;left:48px;top:930px;font-size:92px;line-height:1.42;color:#7f959e;letter-spacing:-.03em}.events i{font-style:normal;color:#8fb2ff;display:block}.events .now{color:#fff}
-.layer{position:absolute;left:0;right:0;height:265px;display:flex;gap:20px;font-size:112px;letter-spacing:-.03em}
-.layer>div{position:relative;flex:auto;display:grid;place-content:center start;padding-left:48px;background:#1b2a32}.layer>div+div{padding-left:28px}
+.events{position:absolute;left:120px;top:836px;font-size:64px;line-height:1.26;color:#7f959e;letter-spacing:-.03em}.events i{font-style:normal;color:#8fb2ff;display:block}.events .now{color:#fff}
+.layer{position:absolute;left:0;right:0;height:154px;display:flex;gap:16px;font-size:84px;letter-spacing:-.03em}
+.layer>div{position:relative;flex:auto;display:grid;place-content:center start;padding-left:120px;background:#1b2a32}.layer>div+div{padding-left:28px}.layer>div+div:last-child{padding-right:140px}
 .layer em{position:absolute;left:0;right:0;top:0;background:#6ee7c8}.layer span{position:relative}
-.end{position:absolute;left:0;right:0;top:330px;overflow:hidden;padding:0 48px;background:#6ee7c8;color:#0e171c;white-space:pre-line}
-.end b{display:block;margin-top:56px;font:400 200px/1.02 "Departure Mono",monospace;letter-spacing:-.03em}
-.ms{position:absolute;left:48px;right:48px;top:790px;height:170px;display:flex;gap:16px}.ms i{flex:1}
-.entry{position:absolute;left:0;right:0;height:170px;padding-left:48px;display:flex;align-items:center;font-size:112px;letter-spacing:-.03em;color:#c9d3d7;background:#262626}.entry.on{background:#4169ad;color:#fff}
+.end{position:absolute;left:0;right:0;top:430px;overflow:hidden;padding:0 120px;background:#6ee7c8;color:#0e171c;white-space:pre-line}
+.end b{display:block;margin-top:36px;font:400 180px/1.02 "Departure Mono",monospace;letter-spacing:-.03em}
+.ms{position:absolute;left:120px;right:180px;top:660px;height:130px;display:flex;gap:16px}.ms i{flex:1}
+.entry{position:absolute;left:0;right:0;height:118px;padding-left:120px;display:flex;align-items:center;font-size:88px;letter-spacing:-.03em;color:#c9d3d7;background:#262626}.entry.on{background:#4169ad;color:#fff}
 .big mark{background:#6ee7c8;color:#0e171c;display:inline-block;line-height:1.06;padding:0 .16em;margin:.1em 0 .1em -.16em}

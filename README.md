@@ -367,14 +367,7 @@ startup. You can also exercise any module binary directly:
 
 ### Before opening a PR
 
-PRs target `dev`; CI runs exactly:
-
-```sh
-cargo fmt --all -- --check && \
-cargo clippy --workspace --all-targets -- -D warnings && \
-cargo test --workspace && \
-cargo build --workspace
-```
+PRs target `dev`. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps and the checks that CI runs.
 
 ## Repository layout
 

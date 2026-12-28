@@ -1,0 +1,41 @@
+name: Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce it
+      placeholder: |
+        1. Copy an image in Firefox
+        2. Press Super+V
+    validations: { required: true }
+  - type: input
+    id: desktop
+    attributes:
+      label: Distribution and desktop
+      placeholder: Arch, Hyprland 0.50, Wayland
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: cliphistory version
+      description: Output of `cliphistory --version`, or the commit that you built.
+      placeholder: v0.0.13
+    validations: { required: true }
+  - type: textarea
+    id: discover
+    attributes:
+      label: Output of `cliphistory discover`
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Run `RUST_LOG=debug cliphistory serve`. Remove anything private, because your history can contain passwords.
+      render: text

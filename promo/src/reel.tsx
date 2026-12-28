@@ -12,8 +12,8 @@ const b = (beat: number) => Math.round(beat * 28.125)
 const MOVE = b(13) - b(16)
 export const LENGTH = b(74) + MOVE
 const WORDS = {
-  en: { rust: "built\nin Rust", fast: "fast", what: "fast\nclipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", once: "no\nduplicates", saved: "from copy\nto SQLite", press: "it presses\nthe keys", kernel: "through\nthe kernel", app: "your app", more: "Check\nit out" },
-  es: { rust: "hecho\nen Rust", fast: "rápido", what: "historial\nde copias\nrápido\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", once: "sin\nduplicados", saved: "de la copia\na SQLite", press: "pulsa\nlas teclas", kernel: "a través\ndel kernel", app: "tu programa", more: "Check\nit out" },
+  en: { rust: "built\nin Rust", fast: "fast", what: "fast\nclipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", once: "no\nduplicates", saved: "from copy\nto SQLite", kernel: "through\nthe kernel", app: "your app", more: "Check\nit out" },
+  es: { rust: "hecho\nen Rust", fast: "rápido", what: "historial\nde copias\nrápido\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", once: "sin\nduplicados", saved: "de la copia\na SQLite", kernel: "a través\ndel kernel", app: "tu programa", more: "Check\nit out" },
 }
 type Lang = keyof typeof WORDS
 
@@ -69,11 +69,17 @@ const Name = () => { const f = useCurrentFrame(), on = Math.min(4, Math.floor(f 
 const Full = ({ children, size = 420, bg, ink, mark }: { children: string; size?: number; bg: string; ink: string; mark?: string }) => <AbsoluteFill style={{ background: bg }}><div className="big" style={{ fontSize: fit(children, size), color: ink, left: SAFE.left, top: 750, transform: "translateY(-50%)" }}>{children.split("\n").map((line) => <div key={line}>{line === mark ? <mark>{line}</mark> : line}</div>)}</div></AbsoluteFill>
 const SYSTEMS: [string, string, string][] = [["Wayland", "#6ee7c8", "#0e171c"], ["X11", "#0e171c", "#6ee7c8"], ["GNOME", "#4169ad", "#fff"], ["KDE", "#0e171c", "#fff"], ["Sway", "#6ee7c8", "#0e171c"], ["Hyprland", "#0e171c", "#6ee7c8"]]
 
-/* Why the paste works everywhere: paster-uinput is a keyboard for the kernel, below the display server. These are its four events. */
-const EVENTS = [["Shift", 1], ["Insert", 1], ["Insert", 0], ["Shift", 0]] as const
-const Events = ({ word }: { word: string }) => { const f = useCurrentFrame(), n = Math.min(3, Math.floor(f / 28.125)), down = (key: string) => EVENTS.slice(0, n + 1).filter(([k]) => k === key).pop()?.[1] === 1
-  return <AbsoluteFill style={{ background: "#0e171c" }}><div className="keys">{["Shift", "Insert"].map((k) => <div key={k} className={down(k) ? "key down" : "key"}>{k}</div>)}</div>
-    <div className="events"><i>/dev/uinput</i>{EVENTS.slice(0, n + 1).map(([k, v], i) => <div key={i} className={i === n ? "now" : ""}>KEY_{k === "Shift" ? "LEFTSHIFT" : "INSERT"} {v}</div>)}</div><Word up>{word}</Word></AbsoluteFill> }
+/* Why the paste works everywhere: paster-uinput is a virtual keyboard inside the kernel, below the display server.
+   These are the bytes that it writes: type, code and value of each input_event, with a sync event after each key. */
+const PACKETS = ["01 00 2a 00 01 00 00 00", "01 00 6e 00 01 00 00 00", "01 00 6e 00 00 00 00 00", "01 00 2a 00 00 00 00 00"].flatMap((key) => [key, "00 00 00 00 00 00 00 00"])
+const SLOT = 716, CELL = 60
+const Uinput = () => { const f = useCurrentFrame(), fall = 22, lands = PACKETS.map((_, i) => b(i / 2)), hit = Math.max(0, ...lands.map((at) => (f >= at ? Math.exp(-(f - at) / 5) : 0)))
+  const wave = (x: number, y: number) => Math.min(1, lands.reduce((sum, at, i) => { const t = f - at; return t < 0 ? sum : sum + Math.exp(-(((Math.hypot(x, y) - t * 34) / 75) ** 2)) * Math.exp(-t / 34) * (i % 2 ? 0.45 : 1) }, 0))
+  return <AbsoluteFill style={{ background: "#0e171c" }}>
+    <div style={{ position: "absolute", left: 0, top: 420, width: 1080, height: SLOT - 420, overflow: "hidden" }}>{PACKETS.map((bytes, i) => { const t = (f - lands[i] + fall) / fall; return t > 0 && t < 1.25 && <div key={i} className="packet" style={{ top: -70 + t ** 2 * 366, color: i % 2 ? "#5d747e" : "#6ee7c8" }}>{bytes}</div> })}</div>
+    {Array.from({ length: 20 * 18 }, (_, i) => { const x = i % 18, y = Math.floor(i / 18), w = wave((x - 8.5) * CELL, y * CELL); return <i key={i} style={{ position: "absolute", left: x * CELL + 3, top: SLOT + 18 + y * CELL + 3, width: CELL - 6, height: CELL - 6, background: `color-mix(in srgb, #6ee7c8 ${Math.round(w * 100)}%, #15262e)` }} /> })}
+    <div style={{ position: "absolute", left: 0, right: 0, top: SLOT, height: 14, background: `color-mix(in srgb, #fff ${Math.round(hit * 100)}%, #6ee7c8)` }} />
+    <div className="kernel" style={{ top: SLOT + 18 + 5 * CELL }}>Linux kernel</div><Word up>/dev/uinput</Word></AbsoluteFill> }
 /* The key goes down one layer with each beat. */
 const Layers = ({ word, app }: { word: string; app: string }) => { const f = useCurrentFrame(), rows = [["cliphistory"], ["Linux kernel"], ["Wayland", "X11", "TTY"], [app]]
   return <AbsoluteFill style={{ background: "#0e171c" }}>{rows.map((names, i) => { const t = Math.max(0, Math.min(1, (f - b(i)) / 9)), fill = 1 - (1 - t) ** 3; return <div key={i} className="layer" style={{ top: 285 + i * 168 }}>{names.map((name) => <div key={name} style={{ color: fill > 0.5 ? "#0e171c" : "#7f959e" }}><em style={{ height: `${fill * 100}%` }} /><span>{name}</span></div>)}</div> })}<Word>{word}</Word></AbsoluteFill> }
@@ -112,7 +118,7 @@ export function Reel({ lang }: { lang: Lang }) {
     <Cut from={40} to={42}><Shot file="f4" wide from={118} at={[720, 200]} z={0.78} bg={TERM} /></Cut><Cut from={42} to={44}><Shot file="f4" still wide from={200} at={[300, 200]} z={1.6} hit bg={TERM} /></Cut><Cut from={40} to={44}><Word>{w.cpu}</Word></Cut>
     <Cut from={44} to={46}><Once word={w.once} /></Cut><Cut from={46} to={48}><Saved word={w.saved} /></Cut>
     {SYSTEMS.slice(0, 5).map(([name, bg, ink], i) => <Cut key={name} from={56 + i} to={57 + i}><Full {...{ bg, ink }}>{name}</Full></Cut>)}
-    <Cut from={48} to={52}><Events word={w.press} /></Cut><Cut from={52} to={56}><Layers word={w.kernel} app={w.app} /></Cut>
+    <Cut from={48} to={52}><Uinput /></Cut><Cut from={52} to={56}><Layers word={w.kernel} app={w.app} /></Cut>
     <Sequence from={b(61)}><Full {...{ bg: "#0e171c", ink: "#6ee7c8" }}>Hyprland</Full><Sequence from={b(62) - b(61)}><End more={w.more} /></Sequence></Sequence>
     {[21, 21.5, 22, 27, 27.5, 28, 28.5, 48, 49, 50, 51].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[16, 23, 24.5, 29, 30.5, 45, 46, 33, 34, 35, 36, 37, 42, 55, 63].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
     </Sequence>

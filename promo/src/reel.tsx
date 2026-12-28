@@ -6,12 +6,14 @@ const wait = delayRender("fonts")
 Promise.all([["Departure Mono", "departure-mono-latin-400-normal", "400"], ["IBM Plex Sans", "ibm-plex-sans-latin-wght-normal", "100 700"]].map(([name, file, weight]) => new FontFace(name, `url(${staticFile(`${file}.woff2`)})`, { weight }).load()))
   .then((all) => { all.forEach((f) => (document.fonts as unknown as Set<FontFace>).add(f)); continueRender(wait) })
 
-/* Everything is cut on the beats of a 128 BPM song. The drop is on beat 16. */
+/* Everything is cut on the beats of a 128 BPM song. The intro is 13 beats long, and the drop comes right after it. */
 const b = (beat: number) => Math.round(beat * 28.125)
-export const LENGTH = b(74)
+/* The scenes after the intro count from beat 16, and move back to beat 13. */
+const MOVE = b(13) - b(16)
+export const LENGTH = b(74) + MOVE
 const WORDS = {
-  en: { rust: "built\nin Rust", wink: "Win+V,\non Linux…", fast: "fast", what: "fast\nclipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", once: "no\nduplicates", saved: "from copy\nto SQLite", press: "it presses\nthe keys", kernel: "through\nthe kernel", app: "your app", more: "Check\nit out", free: "Free and open source" },
-  es: { rust: "hecho\nen Rust", wink: "Win+V,\nen Linux…", fast: "rápido", what: "historial\nde copias\nrápido\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", once: "sin\nduplicados", saved: "de la copia\na SQLite", press: "pulsa\nlas teclas", kernel: "a través\ndel kernel", app: "tu programa", more: "Check\nit out", free: "Gratis y de código abierto" },
+  en: { rust: "built\nin Rust", fast: "fast", what: "fast\nclipboard\nhistory\nfor Linux", search: "type.\nfind.", images: "images\ntoo", event: "event-\ndriven", poll: "no\npolling", cpu: "0% CPU\nwhen idle", once: "no\nduplicates", saved: "from copy\nto SQLite", press: "it presses\nthe keys", kernel: "through\nthe kernel", app: "your app", more: "Check\nit out" },
+  es: { rust: "hecho\nen Rust", fast: "rápido", what: "historial\nde copias\nrápido\npara Linux", search: "escribe.\nencuentra.", images: "también\nimágenes", event: "por\neventos", poll: "sin\nsondeos", cpu: "0% CPU\nen reposo", once: "sin\nduplicados", saved: "de la copia\na SQLite", press: "pulsa\nlas teclas", kernel: "a través\ndel kernel", app: "tu programa", more: "Check\nit out" },
 }
 type Lang = keyof typeof WORDS
 
@@ -35,29 +37,24 @@ const Word = ({ children, size = 190, up }: { children: string; size?: number; u
 const Sound = ({ at, file, volume = 0.5 }: { at: number; file: string; volume?: number }) => <Sequence from={b(at)} layout="none"><Audio src={staticFile(`audio/${file}.mp3`)} volume={volume} /></Sequence>
 
 /* The picker before each paste, and the moment of the paste. */
-/* Leaves room for a caption at the top. */
-const Low = ({ paper, children }: { paper: string; children: ReactNode }) => <AbsoluteFill style={{ background: paper }}><div style={{ position: "absolute", left: 0, right: 0, top: 400, bottom: 0, overflow: "hidden" }}><div style={{ position: "absolute", left: 0, top: -180, width: 1080, height: 1920 }}>{children}</div></div></AbsoluteFill>
 const PICK: View = { at: [540, 900], z: 1.12 }
 const TERM = "#0b1115"
-const PASTE: Record<string, { name: string; paper: string; pick: Take; done: Take }> = {
-  term: { name: "terminal", paper: TERM, pick: { file: "h2", from: 196, ...PICK }, done: { file: "h2", from: 227, at: [462, 62], z: 1.17, bg: TERM } },
-  code: { name: "IDE", paper: "#1f1f1f", pick: { file: "h1", from: 262, ...PICK }, done: { file: "h1", from: 319, at: [500, 420], z: 1.08, bg: "#1f1f1f" } },
-  writer: { name: "Writer", paper: "#fff", pick: { file: "h1", from: 457, ...PICK }, done: { file: "h1", from: 504, at: [540, 800], z: 1.06 } },
-  calc: { name: "Calc", paper: "#fff", pick: { file: "h1", from: 640, ...PICK }, done: { file: "h1", from: 698, at: [420, 560], z: 1.75 } },
-  web: { name: "browser", paper: "#4b2fd6", pick: { file: "h2", from: 345, ...PICK }, done: { file: "h2", from: 379, at: [420, 790], z: 1.3 } },
-  ssh: { name: "terminal", paper: TERM, pick: { file: "h3", from: 140, ...PICK }, done: { file: "h3", from: 157, at: [520, 75], z: 1.02, bg: TERM } },
-  url: { name: "browser", paper: "#4b2fd6", pick: { file: "h3", from: 446, ...PICK }, done: { file: "h3", from: 480, at: [420, 800], z: 1.3 } },
+const PASTE: Record<string, { name: string; pick: Take; done: Take }> = {
+  term: { name: "terminal", pick: { file: "h2", from: 196, ...PICK }, done: { file: "h2", from: 227, at: [462, 62], z: 1.17, bg: TERM } },
+  code: { name: "IDE", pick: { file: "h1", from: 262, ...PICK }, done: { file: "h1", from: 319, at: [500, 420], z: 1.08, bg: "#1f1f1f" } },
+  writer: { name: "Writer", pick: { file: "h1", from: 457, ...PICK }, done: { file: "h1", from: 504, at: [540, 800], z: 1.06 } },
+  calc: { name: "Calc", pick: { file: "h1", from: 640, ...PICK }, done: { file: "h1", from: 698, at: [420, 560], z: 1.75 } },
+  web: { name: "browser", pick: { file: "h2", from: 345, ...PICK }, done: { file: "h2", from: 379, at: [420, 790], z: 1.3 } },
+  ssh: { name: "terminal", pick: { file: "h3", from: 140, ...PICK }, done: { file: "h3", from: 157, at: [520, 75], z: 1.02, bg: TERM } },
+  url: { name: "browser", pick: { file: "h3", from: 446, ...PICK }, done: { file: "h3", from: 480, at: [420, 800], z: 1.3 } },
 }
-const Paste = ({ id, from, hit, to, up }: { id: string; from: number; hit: number; to: number; up?: boolean }) => { const p = PASTE[id]; return <>
+const Paste = ({ id, from, hit, to }: { id: string; from: number; hit: number; to: number }) => { const p = PASTE[id]; return <>
   {hit > from && <Cut from={from} to={hit}><Shot {...p.pick} /><Word>Super+V</Word></Cut>}
-  <Cut from={hit} to={to}>{up ? <Low paper={p.paper}><Shot {...p.done} hit /></Low> : <Shot {...p.done} hit />}<Word up={up}>{p.name}</Word></Cut><Sound at={hit} file="tap" /></> }
+  <Cut from={hit} to={to}><Shot {...p.done} hit /><Word>{p.name}</Word></Cut><Sound at={hit} file="tap" /></> }
 
 /* The Rust logo is by the Rust Foundation, CC-BY. It lands on the beat, and the next beat turns the colours around. */
-const Rust = ({ word }: { word: string }) => { const f = useCurrentFrame(), light = f >= 28, hit = f % 28, s = 1 + (light ? 0.1 : 0.9) * Math.exp(-hit / 3) + f * 0.001, shake = Math.exp(-hit / 5) * 14 * Math.sin(hit * 2.1)
-  return <AbsoluteFill style={{ background: light ? "#fff" : "#000" }}><Img src={staticFile("rust-logo-blk.svg")} style={{ position: "absolute", left: -140, top: 505, width: 1360, height: 1360, filter: light ? undefined : "invert(1)", transform: `translate(${shake}px, ${-shake}px) scale(${s})` }} /><Word up size={230}>{word}</Word></AbsoluteFill> }
-/* A panel that is still loading, for as long as the song is silent. */
-const Wait = ({ word }: { word: string }) => { const f = useCurrentFrame(), turn = f * 5.2, arc = 60 + 45 * Math.sin(f / 11)
-  return <AbsoluteFill className="plain" style={{ background: "#1c2733" }}><div className="panel"><p>Clipboard</p><svg width="190" height="190" viewBox="0 0 100 100" style={{ transform: `rotate(${turn}deg)` }}><circle cx="50" cy="50" r="42" fill="none" stroke="#1a5fb4" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${arc} 300`} /></svg></div><Word size={180}>{word}</Word></AbsoluteFill> }
+const Rust = ({ word }: { word: string }) => { const f = useCurrentFrame(), light = f >= 28, hit = light ? f - 28 : f, s = 1 + (light ? 0.1 : 0.6) * Math.exp(-hit / 3) + f * 0.001, shake = Math.exp(-hit / 5) * 14 * Math.sin(hit * 2.1)
+  return <AbsoluteFill style={{ background: light ? "#fff" : "#000" }}><Img src={staticFile("rust-logo-blk.svg")} style={{ position: "absolute", left: -120, top: -40, width: 1320, height: 1320, filter: light ? undefined : "invert(1)", transform: `translate(${shake}px, ${-shake}px) scale(${s})` }} /><Word size={230}>{word}</Word></AbsoluteFill> }
 
 /* The name as a history list. The selection stops on the middle row. */
 const Name = () => { const f = useCurrentFrame(), on = Math.min(5, Math.floor(f / (28.125 / 4))); return <AbsoluteFill>{Array.from({ length: 10 }, (_, i) => <div key={i} className={i === on ? "row on" : "row"} style={{ top: i * 192 }}>cliphistory</div>)}</AbsoluteFill> }
@@ -84,17 +81,19 @@ const Saved = ({ word }: { word: string }) => { const f = useCurrentFrame(), n =
   <div className="big" style={{ left: 48, top: 1130, fontSize: 150 }}>{word}</div></AbsoluteFill> }
 
 /* The end slides in like a workspace. The address is pasted, and then it stays on the screen. */
-const End = ({ more, free }: { more: string; free: string }) => { const f = useCurrentFrame(), open = out(f, 40, 26) * 610
+const End = ({ more }: { more: string }) => { const f = useCurrentFrame(), open = out(f, 40, 26) * 540
   return <AbsoluteFill style={{ background: "#0e171c", transform: `translateY(${(1 - out(f, 0, 28)) * 1920}px)` }}><Img src={staticFile("site.jpg")} style={{ position: "absolute", width: 1080, top: 330 + open }} />
-    <div className="end" style={{ height: open }}><b>{more}</b><span>{free}</span></div>
+    <div className="end" style={{ height: open }}><b>{more}</b></div>
     <div className="bar"><div className="address"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#4b5b66" strokeWidth="2.4"><rect x="4" y="10.5" width="16" height="10" rx="1.5" /><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" /></svg>{f >= 28 && "cliphistory.noelnovo.dev"}</div></div></AbsoluteFill> }
 
 export function Reel({ lang }: { lang: Lang }) {
   const w = WORDS[lang], log = { file: "f3", still: true, wide: true, at: [720, 190] as [number, number], z: 0.75, bg: TERM }
   return <AbsoluteFill className="reel">
-    <Paste id="term" from={0} hit={1} to={2} up /><Paste id="code" from={2} hit={3} to={4} up /><Paste id="writer" from={4} hit={5} to={6} up /><Paste id="calc" from={6} hit={7} to={8} up />
-    <Paste id="ssh" from={8} hit={8} to={8.5} /><Paste id="code" from={8.5} hit={8.5} to={9} up /><Paste id="web" from={9} hit={9} to={10} />
-    <Cut from={10} to={12}><Rust word={w.rust} /></Cut><Cut from={12} to={16}><Wait word={w.wink} /></Cut>
+    <Paste id="term" from={0} hit={1} to={2} /><Paste id="code" from={2} hit={3} to={4} /><Paste id="writer" from={4} hit={5} to={6} /><Paste id="calc" from={6} hit={7} to={8} />
+    <Paste id="ssh" from={8} hit={8} to={8.5} /><Paste id="code" from={8.5} hit={8.5} to={9} /><Paste id="web" from={9} hit={9} to={10} />
+    <Cut from={10} to={13}><Rust word={w.rust} /></Cut>
+    {[0, 2, 4, 6].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[10, 11].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
+    <Sequence from={MOVE}>
     <Cut from={16} to={18}><Name /></Cut><Cut from={18} to={20}><Full size={lang === "en" ? 176 : 158} bg="#4169ad" ink="#fff" mark={w.fast}>{w.what}</Full></Cut>
     {([[20, 150], [21, 192], [21.5, 195], [22, 215]] as const).map(([x, from], i, all) => <Cut key={x} from={x} to={all[i + 1]?.[0] ?? 23}><Picker low file="f1" from={from} /></Cut>)}
     <Cut from={23} to={24.5}><Picker low file="f1" from={215} z={1.5} hit /></Cut><Cut from={24.5} to={26}><Shot {...PASTE.ssh.done} at={[520, -200]} hit /></Cut><Cut from={20} to={26}><Word up size={lang === "en" ? 220 : 160}>{w.search}</Word></Cut>
@@ -106,7 +105,8 @@ export function Reel({ lang }: { lang: Lang }) {
     <Cut from={44} to={46}><Once word={w.once} /></Cut><Cut from={46} to={48}><Saved word={w.saved} /></Cut>
     {SYSTEMS.slice(0, 5).map(([name, size, bg, ink], i) => <Cut key={name} from={56 + i} to={57 + i}><Full {...{ size, bg, ink }}>{name}</Full></Cut>)}
     <Cut from={48} to={52}><Events word={w.press} /></Cut><Cut from={52} to={56}><Layers word={w.kernel} app={w.app} /></Cut>
-    <Sequence from={b(61)}><Full {...{ size: 196, bg: "#0e171c", ink: "#6ee7c8" }}>Hyprland</Full><Sequence from={b(62) - b(61)}><End more={w.more} free={w.free} /></Sequence></Sequence>
-    {[0, 2, 4, 6, 21, 21.5, 22, 27, 27.5, 28, 28.5, 48, 49, 50, 51].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[10, 11, 16, 23, 24.5, 29, 30.5, 45, 46, 33, 34, 35, 36, 37, 42, 55, 63].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
+    <Sequence from={b(61)}><Full {...{ size: 196, bg: "#0e171c", ink: "#6ee7c8" }}>Hyprland</Full><Sequence from={b(62) - b(61)}><End more={w.more} /></Sequence></Sequence>
+    {[21, 21.5, 22, 27, 27.5, 28, 28.5, 48, 49, 50, 51].map((x) => <Sound key={x} at={x} file="key" volume={0.4} />)}{[16, 23, 24.5, 29, 30.5, 45, 46, 33, 34, 35, 36, 37, 42, 55, 63].map((x) => <Sound key={x} at={x} file="tap" volume={0.45} />)}
+    </Sequence>
   </AbsoluteFill>
 }

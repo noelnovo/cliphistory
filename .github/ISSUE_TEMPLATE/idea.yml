@@ -1,6 +1,6 @@
 name: Idea
 description: Suggest a feature or a module
-labels: [enhancement]
+labels: [enhancement, needs triage]
 body:
   - type: textarea
     id: problem
@@ -16,4 +16,4 @@ body:
     attributes:
       label: Help
       options:
-        - label: I would like to write this myself
+        - label: I would like to write this myself, once the idea is accepted

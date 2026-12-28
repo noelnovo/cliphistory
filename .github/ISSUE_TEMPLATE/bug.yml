@@ -1,7 +1,14 @@
 name: Bug
 description: Something does not work
-labels: [bug]
+labels: [bug, needs triage]
 body:
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before you start
+      options:
+        - label: I looked through the open and closed issues, and this is not there
+          required: true
   - type: textarea
     id: what
     attributes:
